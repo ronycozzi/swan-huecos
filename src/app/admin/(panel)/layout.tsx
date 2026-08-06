@@ -13,6 +13,7 @@ const NAV_ITEMS = [
   { href: '/admin/servicios', label: 'Servicios' },
   { href: '/admin/profesionales', label: 'Profesionales' },
   { href: '/admin/horarios', label: 'Horarios' },
+  { href: '/admin/contenido', label: 'Contenido' },
 ];
 
 export default async function AdminPanelLayout({ children }: { children: ReactNode }) {

@@ -6,11 +6,8 @@ import { motion, useScroll, useTransform } from 'motion/react';
 import { Button } from '@/components/ui/button';
 import { Container } from '@/components/ui/container';
 import { usePrefersReducedMotion } from '@/lib/hooks/use-prefers-reduced-motion';
-import { siteContent } from '@/lib/data/site-content';
+import type { siteContent } from '@/lib/data/site-content';
 import { EASE_FLUID } from '@/lib/motion/variants';
-
-const title = siteContent.hero.title;
-const titleWords = title.split(' ');
 
 const wordVariants = {
   hidden: { opacity: 0, y: '110%' },
@@ -21,7 +18,8 @@ const wordVariants = {
   }),
 };
 
-export function Hero() {
+export function Hero({ content }: { content: (typeof siteContent)['hero'] }) {
+  const titleWords = content.title.split(' ');
   const sectionRef = useRef<HTMLElement>(null);
   const prefersReducedMotion = usePrefersReducedMotion();
   const { scrollYProgress } = useScroll({
@@ -98,7 +96,7 @@ export function Hero() {
                   transition={{ duration: 0.8, ease: EASE_FLUID, delay: 0.7 }}
                   className="text-balance text-base leading-relaxed text-text-secondary sm:col-span-7"
                 >
-                  {siteContent.hero.subtitle}
+                  {content.subtitle}
                 </motion.p>
 
                 <motion.div
@@ -108,10 +106,10 @@ export function Hero() {
                   className="flex flex-wrap items-center gap-x-8 gap-y-4 sm:col-span-5 sm:justify-end"
                 >
                   <Button href="#reservas" variant="primary">
-                    {siteContent.hero.ctaPrimary}
+                    {content.ctaPrimary}
                   </Button>
                   <Button href="#servicios" variant="ghost">
-                    {siteContent.hero.ctaSecondary}
+                    {content.ctaSecondary}
                   </Button>
                 </motion.div>
               </div>

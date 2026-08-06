@@ -2,10 +2,10 @@ import { Container } from '@/components/ui/container';
 import { SectionHeading } from '@/components/ui/section-heading';
 import { Reveal } from '@/components/ui/reveal';
 import { staggerChildren, fadeUp } from '@/lib/motion/variants';
-import { siteContent } from '@/lib/data/site-content';
+import type { siteContent } from '@/lib/data/site-content';
 
-export function Nosotros() {
-  const { eyebrow, title, paragraphs } = siteContent.nosotros;
+export function Nosotros({ content }: { content: (typeof siteContent)['nosotros'] }) {
+  const { eyebrow, title, paragraphs } = content;
   const [lede, ...rest] = paragraphs;
 
   return (

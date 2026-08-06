@@ -3,10 +3,11 @@ import { SectionHeading } from '@/components/ui/section-heading';
 import { Reveal } from '@/components/ui/reveal';
 import { fadeUp } from '@/lib/motion/variants';
 import type { Professional } from '@/lib/data/types';
-import { siteContent } from '@/lib/data/site-content';
+import type { siteContent } from '@/lib/data/site-content';
 
 type ProfesionalesProps = {
   professionals: Professional[];
+  content: (typeof siteContent)['profesionales'];
 };
 
 /**
@@ -14,11 +15,11 @@ type ProfesionalesProps = {
  * "tres tarjetas". Hairline-separated rows read like a masthead listing
  * instead of a generic team-grid template.
  */
-export function Profesionales({ professionals }: ProfesionalesProps) {
+export function Profesionales({ professionals, content }: ProfesionalesProps) {
   const visible = professionals.filter((p) => p.active && p.visibleOnLanding);
   if (visible.length === 0) return null;
 
-  const { eyebrow, title, description } = siteContent.profesionales;
+  const { eyebrow, title, description } = content;
 
   return (
     <section id="profesionales" className="bg-bg-secondary py-24 sm:py-32">

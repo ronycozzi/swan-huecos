@@ -1,5 +1,7 @@
 /**
- * Copy editable en el futuro desde /admin/contenido. Los campos marcados
+ * Copy por defecto — se usa cuando no hay una fila en SiteContent para esa
+ * sección (ver lib/queries/site-content.ts). Una vez editada desde
+ * /admin/contenido, la fila de la base de datos gana. Los campos marcados
  * "[Completar]" son placeholders explícitos — no se inventan datos de
  * negocio reales (dirección, teléfono, redes) hasta recibir la información.
  */
@@ -32,12 +34,6 @@ export const siteContent = {
     title: 'Elegí con quién reservar — o dejá que nosotros lo resolvamos.',
     description:
       'Cada servicio puede reservarse con una profesional específica o con "cualquier profesional disponible".',
-  },
-  reservas: {
-    eyebrow: 'Reservas',
-    title: 'Así se ve la disponibilidad real.',
-    description:
-      'Esta es una vista previa del sistema de reservas. La disponibilidad en tiempo real, con horarios reales por profesional, se activa en la próxima etapa del proyecto.',
   },
   footer: {
     whatsapp: '[Completar: número de WhatsApp]',

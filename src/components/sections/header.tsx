@@ -14,7 +14,7 @@ import { cn } from '@/lib/cn';
 
 const sectionIds = siteContent.nav.map((item) => item.href.replace('#', ''));
 
-export function Header() {
+export function Header({ ctaPrimary }: { ctaPrimary: string }) {
   const scrolled = useScrolled(32);
   const activeId = useActiveSection(sectionIds);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -76,7 +76,7 @@ export function Header() {
 
         <div className="flex items-center gap-4">
           <Button href="#reservas" variant="primary" className="hidden sm:inline-flex">
-            {siteContent.hero.ctaPrimary}
+            {ctaPrimary}
           </Button>
 
           <button
@@ -130,7 +130,7 @@ export function Header() {
                 className="mt-2 w-full sm:hidden"
                 onClick={() => setMenuOpen(false)}
               >
-                {siteContent.hero.ctaPrimary}
+                {ctaPrimary}
               </Button>
             </Container>
           </motion.div>

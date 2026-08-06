@@ -5,8 +5,8 @@ import { siteContent } from '@/lib/data/site-content';
 
 const year = new Date().getFullYear();
 
-export function Footer() {
-  const { footer, brand, nav } = siteContent;
+export function Footer({ footer }: { footer: (typeof siteContent)['footer'] }) {
+  const { brand, nav } = siteContent;
 
   return (
     <footer className="border-t border-border bg-bg-secondary">

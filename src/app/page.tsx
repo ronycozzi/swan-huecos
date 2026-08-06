@@ -7,29 +7,31 @@ import { ReservasSection } from '@/components/sections/reservas/reservas-section
 import { Footer } from '@/components/sections/footer';
 import { SectionDivider } from '@/components/ui/section-divider';
 import { getActiveServices, getProfessionals, getClosedWeekdays } from '@/lib/queries/catalog';
+import { getSiteContent } from '@/lib/queries/site-content';
 
-// Servicios/profesionales se editan desde /admin (fase futura) — no se puede
+// Servicios/profesionales/contenido se editan desde /admin — no se puede
 // cachear esta página como estática o los cambios no se verían sin rebuild.
 export const dynamic = 'force-dynamic';
 
 export default async function Home() {
-  const [services, professionals, closedWeekdays] = await Promise.all([
+  const [services, professionals, closedWeekdays, content] = await Promise.all([
     getActiveServices(),
     getProfessionals(),
     getClosedWeekdays(),
+    getSiteContent(),
   ]);
 
   return (
     <>
-      <Header />
+      <Header ctaPrimary={content.hero.ctaPrimary} />
       <main>
-        <Hero />
+        <Hero content={content.hero} />
         <SectionDivider />
         <ServicesSection services={services} professionals={professionals} />
         <SectionDivider flip />
-        <Nosotros />
+        <Nosotros content={content.nosotros} />
         <SectionDivider />
-        <Profesionales professionals={professionals} />
+        <Profesionales professionals={professionals} content={content.profesionales} />
         <SectionDivider flip />
         <ReservasSection
           services={services}
@@ -38,7 +40,7 @@ export default async function Home() {
         />
       </main>
       <SectionDivider />
-      <Footer />
+      <Footer footer={content.footer} />
     </>
   );
 }
