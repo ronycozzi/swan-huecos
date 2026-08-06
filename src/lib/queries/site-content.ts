@@ -12,9 +12,22 @@ function asRecord(value: unknown): Record<string, unknown> {
  * Merges saved overrides (SiteContent rows) over the static defaults, per
  * editable section. A section with no row yet falls back to the default
  * untouched, so the site never breaks before an admin edits anything.
+ *
+ * Also falls back to defaults if the DB is unreachable — this is called
+ * from the root layout's generateMetadata(), which Next.js evaluates even
+ * for statically-prerendered routes like /_not-found. A Docker build (or
+ * any CI build step) with no live DB would otherwise fail the whole build
+ * over a metadata lookup. A real runtime DB outage still surfaces loudly
+ * from the sibling getActiveServices()/getProfessionals() calls on the
+ * actual page — this fallback only protects the metadata-only paths.
  */
 export async function getSiteContent(): Promise<typeof defaults> {
-  const rows = await db.siteContent.findMany({ where: { key: { in: [...EDITABLE_KEYS] } } });
+  let rows: Awaited<ReturnType<typeof db.siteContent.findMany>> = [];
+  try {
+    rows = await db.siteContent.findMany({ where: { key: { in: [...EDITABLE_KEYS] } } });
+  } catch (error) {
+    console.warn('getSiteContent: DB unreachable, using static defaults.', error);
+  }
   const overrides = new Map(rows.map((row) => [row.key, row.value]));
 
   return {

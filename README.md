@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Swan Estética
 
-## Getting Started
+Sitio de reservas para un centro de estética: landing pública con reservas
+en tiempo real y un panel administrativo completo (servicios,
+profesionales, horarios, calendario, contenido). Next.js 16 (App Router) +
+Prisma/Postgres + Auth.js.
 
-First, run the development server:
+## Empezar en local
 
 ```bash
+docker compose up -d          # Postgres local
+cp .env.example .env          # completar AUTH_SECRET
+npx prisma migrate deploy     # crea las tablas
+npm run db:seed               # datos de ejemplo + usuario admin de dev
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Admin de dev: `admin@swanestetica.dev` / `swan-admin-dev-2026` (ver
+`prisma/seed.ts`) — cambiar antes de producción.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Comando | Qué hace |
+|---|---|
+| `npm run dev` | Servidor de desarrollo (Turbopack). |
+| `npm run build` | Build de producción. |
+| `npm run lint` | ESLint. |
+| `npm test` | Suite de tests (vitest) — algunos son de integración contra la base de dev, ver `src/lib/test-support/fixtures.ts`. |
+| `npm run db:seed` | Carga datos de ejemplo (`prisma/seed.ts`). |
 
-## Learn More
+## Estructura
 
-To learn more about Next.js, take a look at the following resources:
+- `src/app/` — rutas (App Router): landing en `/`, panel en `/admin/*`.
+- `src/components/sections/` — secciones de la landing pública.
+- `src/components/admin/` — componentes del panel.
+- `src/lib/actions/` — Server Actions (públicas y de admin).
+- `src/lib/queries/` — lecturas de datos.
+- `src/lib/availability/` — motor de disponibilidad (turnos, horarios, excepciones, holds).
+- `prisma/schema.prisma` — modelo de datos.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Documentación
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- [`docs/despliegue.md`](docs/despliegue.md) — runbook de despliegue (Vercel o Docker), variables de entorno de producción, checklist post-deploy.
+- [`AGENTS.md`](AGENTS.md) — nota sobre esta versión de Next.js para agentes de código.
 
-## Deploy on Vercel
+## Estado
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Ver el informe final del proyecto (entregado aparte) para el detalle de
+qué está implementado y verificado, y qué queda pendiente de datos reales
+del negocio (contenido de contacto, precios, nombres de profesionales) o
+de credenciales externas (WhatsApp Business API, hosting).

@@ -17,6 +17,10 @@ const SECURITY_HEADERS = [
 ];
 
 const nextConfig: NextConfig = {
+  // Emits a self-contained `.next/standalone` server bundle for the
+  // Dockerfile-based deploy path (docs/despliegue.md). Purely additive —
+  // `next dev`/`next start` behave exactly as before either way.
+  output: "standalone",
   async headers() {
     return [{ source: "/:path*", headers: SECURITY_HEADERS }];
   },
