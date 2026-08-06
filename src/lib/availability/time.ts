@@ -42,10 +42,6 @@ export function rangesOverlap(aStart: number, aEnd: number, bStart: number, bEnd
   return aStart < bEnd && bStart < aEnd;
 }
 
-export function isClosedDay(date: Date): boolean {
-  return date.getDay() === 0;
-}
-
 export function isPastDay(date: Date, today: Date): boolean {
   return date < today;
 }

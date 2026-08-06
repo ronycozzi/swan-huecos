@@ -30,6 +30,7 @@ import { cn } from '@/lib/cn';
 type ReservasSectionProps = {
   services: Service[];
   professionals: Professional[];
+  closedWeekdays: number[];
 };
 
 type FormValues = {
@@ -77,7 +78,7 @@ function toLocalIsoDate(date: Date): string {
   return `${year}-${month}-${day}T00:00:00`;
 }
 
-export function ReservasSection({ services, professionals }: ReservasSectionProps) {
+export function ReservasSection({ services, professionals, closedWeekdays }: ReservasSectionProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
   const [step, setStep] = useState(0);
   const [serviceId, setServiceId] = useState<string | null>(null);
@@ -312,6 +313,7 @@ export function ReservasSection({ services, professionals }: ReservasSectionProp
                     <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
                       <Calendar
                         selectedDate={selectedDate}
+                        closedWeekdays={closedWeekdays}
                         onSelect={(date) => {
                           setSelectedDate(date);
                           setSelectedTime(null);

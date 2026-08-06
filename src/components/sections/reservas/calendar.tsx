@@ -4,11 +4,13 @@ import { useState } from 'react';
 import { motion } from 'motion/react';
 
 import { cn } from '@/lib/cn';
-import { isClosedDay, isPastDay } from '@/lib/availability/time';
+import { isPastDay } from '@/lib/availability/time';
 
 type CalendarProps = {
   selectedDate: Date | null;
   onSelect: (date: Date) => void;
+  /** Weekdays (0=domingo…6=sábado) with no BusinessHours row — real, not guessed. */
+  closedWeekdays: number[];
 };
 
 const WEEKDAY_LABELS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
@@ -23,7 +25,7 @@ function isSameDay(a: Date, b: Date): boolean {
   return a.toDateString() === b.toDateString();
 }
 
-export function Calendar({ selectedDate, onSelect }: CalendarProps) {
+export function Calendar({ selectedDate, onSelect, closedWeekdays }: CalendarProps) {
   const today = startOfDay(new Date());
   const [viewDate, setViewDate] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
 
@@ -85,7 +87,7 @@ export function Calendar({ selectedDate, onSelect }: CalendarProps) {
           {cells.map((date, i) => {
             if (!date) return <span key={`empty-${i}`} />;
 
-            const disabled = isPastDay(date, today) || isClosedDay(date);
+            const disabled = isPastDay(date, today) || closedWeekdays.includes(date.getDay());
             const isSelected = selectedDate ? isSameDay(date, selectedDate) : false;
             const isToday = isSameDay(date, today);
 

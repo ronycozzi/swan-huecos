@@ -35,6 +35,13 @@ export async function getActiveServices(): Promise<Service[]> {
   }));
 }
 
+/** Weekdays (0=domingo … 6=sábado) with no BusinessHours row — genuinely closed, not a guess. */
+export async function getClosedWeekdays(): Promise<number[]> {
+  const rows = await db.businessHours.findMany({ select: { weekday: true } });
+  const open = new Set(rows.map((r) => r.weekday));
+  return [0, 1, 2, 3, 4, 5, 6].filter((weekday) => !open.has(weekday));
+}
+
 export async function getProfessionals(): Promise<Professional[]> {
   const rows = await db.professional.findMany({
     where: { active: true },
