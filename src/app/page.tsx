@@ -6,7 +6,13 @@ import { Profesionales } from '@/components/sections/profesionales';
 import { ReservasSection } from '@/components/sections/reservas/reservas-section';
 import { Footer } from '@/components/sections/footer';
 import { SectionDivider } from '@/components/ui/section-divider';
-import { getActiveServices, getProfessionals, getClosedWeekdays } from '@/lib/queries/catalog';
+import { StructuredData } from '@/components/structured-data';
+import {
+  getActiveServices,
+  getProfessionals,
+  getClosedWeekdays,
+  getOpenBusinessHours,
+} from '@/lib/queries/catalog';
 import { getSiteContent } from '@/lib/queries/site-content';
 
 // Servicios/profesionales/contenido se editan desde /admin — no se puede
@@ -14,15 +20,17 @@ import { getSiteContent } from '@/lib/queries/site-content';
 export const dynamic = 'force-dynamic';
 
 export default async function Home() {
-  const [services, professionals, closedWeekdays, content] = await Promise.all([
+  const [services, professionals, closedWeekdays, content, businessHours] = await Promise.all([
     getActiveServices(),
     getProfessionals(),
     getClosedWeekdays(),
     getSiteContent(),
+    getOpenBusinessHours(),
   ]);
 
   return (
     <>
+      <StructuredData footer={content.footer} businessHours={businessHours} />
       <Header ctaPrimary={content.hero.ctaPrimary} />
       <main>
         <Hero content={content.hero} />

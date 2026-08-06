@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+import { siteUrl } from "@/lib/site-url";
+import { getSiteContent } from "@/lib/queries/site-content";
 
 const display = Cormorant_Garamond({
   variable: "--font-display",
@@ -24,31 +26,32 @@ const mono = JetBrains_Mono({
   weight: ["400", "500"],
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
-const title = "Swan Estética — Bienestar que se siente";
-const description =
-  "Tratamientos faciales y corporales, pilates, uñas y pestañas en un espacio creado para cuidarte.";
+export async function generateMetadata(): Promise<Metadata> {
+  const content = await getSiteContent();
+  const title = `Swan Estética — ${content.hero.title}`;
+  const description = content.hero.subtitle;
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: {
-    default: title,
-    template: "%s · Swan Estética",
-  },
-  description,
-  openGraph: {
-    title,
+  return {
+    metadataBase: new URL(siteUrl),
+    title: {
+      default: title,
+      template: "%s · Swan Estética",
+    },
     description,
-    type: "website",
-    locale: "es",
-    siteName: "Swan Estética",
-  },
-  twitter: {
-    card: "summary",
-    title,
-    description,
-  },
-};
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      locale: "es",
+      siteName: "Swan Estética",
+    },
+    twitter: {
+      card: "summary",
+      title,
+      description,
+    },
+  };
+}
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

@@ -42,6 +42,16 @@ export async function getClosedWeekdays(): Promise<number[]> {
   return [0, 1, 2, 3, 4, 5, 6].filter((weekday) => !open.has(weekday));
 }
 
+export type OpenBusinessHours = { weekday: number; opensAt: string; closesAt: string };
+
+/** Public business hours (open days only) — used for the LocalBusiness structured data. */
+export async function getOpenBusinessHours(): Promise<OpenBusinessHours[]> {
+  return db.businessHours.findMany({
+    select: { weekday: true, opensAt: true, closesAt: true },
+    orderBy: { weekday: 'asc' },
+  });
+}
+
 export async function getProfessionals(): Promise<Professional[]> {
   const rows = await db.professional.findMany({
     where: { active: true },
