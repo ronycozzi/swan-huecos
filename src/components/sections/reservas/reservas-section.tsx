@@ -207,7 +207,7 @@ export function ReservasSection({ services, professionals }: ReservasSectionProp
                   disabled={index > step}
                   onClick={() => goTo(index)}
                   className={cn(
-                    'font-body text-[0.75rem] font-semibold uppercase tracking-[0.14em] transition-colors duration-300',
+                    'font-mono text-[0.6875rem] font-medium uppercase tracking-[0.14em] transition-colors duration-300',
                     index === step
                       ? 'text-champagne-dark'
                       : index < step
@@ -252,7 +252,7 @@ export function ReservasSection({ services, professionals }: ReservasSectionProp
                       : ''}
                     .
                   </p>
-                  <p className="font-body text-xs uppercase tracking-[0.14em] text-text-secondary">
+                  <p className="font-mono text-xs uppercase tracking-[0.14em] text-text-secondary">
                     Código de reserva: <span className="text-champagne-dark">{publicCode}</span>
                   </p>
                   <p className="max-w-md text-xs leading-relaxed text-text-secondary">
@@ -507,7 +507,7 @@ function SelectionCard({
 function SummaryItem({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="font-body text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-text-secondary">
+      <dt className="font-mono text-[0.625rem] font-medium uppercase tracking-[0.14em] text-text-secondary">
         {label}
       </dt>
       <dd className="mt-1 text-text-primary">{value}</dd>

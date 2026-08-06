@@ -27,6 +27,7 @@ export async function getActiveServices(): Promise<Service[]> {
     capacity: row.capacity,
     price: row.price ? Number(row.price) : null,
     priceVisible: row.priceVisible,
+    image: row.image,
     professionalIds: row.professionals.map((p) => p.professionalId),
     active: row.active,
     featured: row.featured,

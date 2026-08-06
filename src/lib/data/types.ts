@@ -20,6 +20,7 @@ export type Service = {
   capacity: number | null;
   price: number | null;
   priceVisible: boolean;
+  image: string | null;
   professionalIds: string[];
   active: boolean;
   featured: boolean;

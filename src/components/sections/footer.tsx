@@ -24,7 +24,7 @@ export function Footer() {
         </Reveal>
 
         <Reveal as="div" variants={fadeUp}>
-          <p className="font-body text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-champagne-dark">
+          <p className="font-mono text-[0.625rem] font-medium uppercase tracking-[0.18em] text-champagne-dark">
             Navegación
           </p>
           <ul className="mt-4 flex flex-col gap-2.5">
@@ -42,7 +42,7 @@ export function Footer() {
         </Reveal>
 
         <Reveal as="div" variants={fadeUp}>
-          <p className="font-body text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-champagne-dark">
+          <p className="font-mono text-[0.625rem] font-medium uppercase tracking-[0.18em] text-champagne-dark">
             Contacto
           </p>
           <ul className="mt-4 flex flex-col gap-2.5 text-sm italic text-text-secondary">
@@ -52,7 +52,7 @@ export function Footer() {
         </Reveal>
 
         <Reveal as="div" variants={fadeUp}>
-          <p className="font-body text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-champagne-dark">
+          <p className="font-mono text-[0.625rem] font-medium uppercase tracking-[0.18em] text-champagne-dark">
             Horarios
           </p>
           <p className="mt-4 text-sm italic text-text-secondary">{footer.hours}</p>

@@ -1,30 +1,40 @@
 import { Container } from '@/components/ui/container';
 import { SectionHeading } from '@/components/ui/section-heading';
 import { Reveal } from '@/components/ui/reveal';
-import { staggerChildren, slideInRight } from '@/lib/motion/variants';
+import { staggerChildren, fadeUp } from '@/lib/motion/variants';
 import { siteContent } from '@/lib/data/site-content';
 
 export function Nosotros() {
   const { eyebrow, title, paragraphs } = siteContent.nosotros;
+  const [lede, ...rest] = paragraphs;
 
   return (
     <section id="nosotros" className="py-24 sm:py-32">
       <Container>
-        <div className="grid grid-cols-1 gap-x-16 gap-y-10 lg:grid-cols-12">
-          <div className="lg:col-span-6">
+        <div className="grid grid-cols-1 gap-x-16 gap-y-12 lg:grid-cols-12">
+          <div className="lg:col-span-5">
             <SectionHeading eyebrow={eyebrow} title={title} />
           </div>
 
           <Reveal
             as="div"
             variants={staggerChildren(0.15)}
-            className="flex flex-col gap-6 lg:col-span-5 lg:col-start-8 lg:pt-2"
+            className="flex flex-col gap-7 lg:col-span-6 lg:col-start-7 lg:pt-2"
           >
-            {paragraphs.map((paragraph) => (
+            {lede ? (
+              <Reveal
+                as="p"
+                variants={fadeUp}
+                className="text-balance font-display text-[clamp(1.375rem,2.4vw,1.75rem)] font-medium italic leading-[1.35] text-text-primary"
+              >
+                {lede}
+              </Reveal>
+            ) : null}
+            {rest.map((paragraph) => (
               <Reveal
                 key={paragraph}
                 as="p"
-                variants={slideInRight}
+                variants={fadeUp}
                 className="text-balance text-base leading-relaxed text-text-secondary"
               >
                 {paragraph}

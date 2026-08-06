@@ -18,32 +18,24 @@ export function ServicesSection({ services, professionals }: ServicesSectionProp
   return (
     <section id="servicios" className="bg-bg-secondary py-28 sm:py-36">
       <Container>
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-4">
-            <div className="lg:sticky lg:top-32">
-              <SectionHeading
-                eyebrow="Servicios"
-                title="Cada tratamiento, a tu ritmo."
-                description="Explorá cada servicio sin salir de esta página: duración orientativa, beneficios y con quién reservarlo."
-              />
-            </div>
-          </div>
+        <SectionHeading
+          eyebrow="Servicios"
+          title="Cada tratamiento, a tu ritmo."
+          description="Explorá cada servicio sin salir de esta página: duración orientativa, beneficios y con quién reservarlo."
+        />
 
-          <div className="lg:col-span-8">
-            <div className="grid grid-cols-1 items-start gap-6 sm:grid-cols-2">
-              {services.map((service) => (
-                <ServiceCard
-                  key={service.id}
-                  service={service}
-                  professionals={professionals}
-                  isOpen={openId === service.id}
-                  onToggle={() =>
-                    setOpenId((current) => (current === service.id ? null : service.id))
-                  }
-                />
-              ))}
-            </div>
-          </div>
+        <div className="mt-14 grid grid-cols-1 items-start gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {services.map((service) => (
+            <ServiceCard
+              key={service.id}
+              service={service}
+              professionals={professionals}
+              isOpen={openId === service.id}
+              onToggle={() =>
+                setOpenId((current) => (current === service.id ? null : service.id))
+              }
+            />
+          ))}
         </div>
       </Container>
     </section>

@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ErrorState } from '@/components/ui/error-state';
+import { ImageUploadField } from '@/components/admin/image-upload-field';
 
 export type ProfessionalFormValues = {
   name: string;
@@ -59,16 +60,15 @@ export function ProfessionalForm({ action, initial, services, submitLabel }: Pro
         defaultValue={initial.bio ?? ''}
       />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Input label="Imagen (URL, opcional)" name="image" type="url" defaultValue={initial.image ?? ''} />
-        <Input
-          label="Orden de visualización"
-          name="displayOrder"
-          type="number"
-          defaultValue={initial.displayOrder}
-          hint="Menor número aparece primero."
-        />
-      </div>
+      <ImageUploadField folder="profesionales" name="image" initialValue={initial.image} />
+
+      <Input
+        label="Orden de visualización"
+        name="displayOrder"
+        type="number"
+        defaultValue={initial.displayOrder}
+        hint="Menor número aparece primero."
+      />
 
       <div className="flex flex-wrap gap-6">
         <Checkbox label="Visible en la landing" name="visibleOnLanding" defaultChecked={initial.visibleOnLanding} />

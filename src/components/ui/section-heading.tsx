@@ -32,7 +32,7 @@ export function SectionHeading({
         as="p"
         variants={fadeUp}
         className={cn(
-          'flex items-center gap-3 font-body text-[0.75rem] font-semibold uppercase tracking-[0.22em] text-champagne-dark',
+          'flex items-center gap-3 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.24em] text-champagne-dark',
           align === 'center' && 'justify-center',
         )}
       >
@@ -42,7 +42,7 @@ export function SectionHeading({
       <Reveal
         as="h2"
         variants={fadeUp}
-        className="mt-4 font-display text-[clamp(2rem,4.2vw,3.25rem)] font-medium leading-[1.08] text-text-primary"
+        className="mt-4 text-balance font-display text-[clamp(2.25rem,4.6vw,4.25rem)] font-medium leading-[1.05] text-text-primary"
       >
         {title}
       </Reveal>

@@ -8,6 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ErrorState } from '@/components/ui/error-state';
+import { ImageUploadField } from '@/components/admin/image-upload-field';
 
 export type ServiceFormValues = {
   name: string;
@@ -160,12 +161,7 @@ export function ServiceForm({ action, initial, professionals, submitLabel }: Ser
         </Select>
       </div>
 
-      <Input
-        label="Imagen (URL, opcional)"
-        name="image"
-        type="url"
-        defaultValue={initial.image ?? ''}
-      />
+      <ImageUploadField folder="servicios" name="image" initialValue={initial.image} />
 
       <Input
         label="Orden de visualización"

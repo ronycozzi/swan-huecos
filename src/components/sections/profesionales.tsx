@@ -1,26 +1,19 @@
 import { Container } from '@/components/ui/container';
 import { SectionHeading } from '@/components/ui/section-heading';
 import { Reveal } from '@/components/ui/reveal';
-import { Card } from '@/components/ui/card';
-import { staggerChildren, scaleIn } from '@/lib/motion/variants';
+import { fadeUp } from '@/lib/motion/variants';
 import type { Professional } from '@/lib/data/types';
 import { siteContent } from '@/lib/data/site-content';
-
-function initials(name: string) {
-  return name
-    .replace(/[[\]]/g, '')
-    .split(' ')
-    .map((part) => part[0])
-    .filter(Boolean)
-    .slice(0, 2)
-    .join('')
-    .toUpperCase();
-}
 
 type ProfesionalesProps = {
   professionals: Professional[];
 };
 
+/**
+ * Editorial roster, not a card grid — the brief explicitly asked to avoid
+ * "tres tarjetas". Hairline-separated rows read like a masthead listing
+ * instead of a generic team-grid template.
+ */
 export function Profesionales({ professionals }: ProfesionalesProps) {
   const visible = professionals.filter((p) => p.active && p.visibleOnLanding);
   if (visible.length === 0) return null;
@@ -32,33 +25,31 @@ export function Profesionales({ professionals }: ProfesionalesProps) {
       <Container>
         <SectionHeading eyebrow={eyebrow} title={title} description={description} />
 
-        <Reveal
-          as="div"
-          variants={staggerChildren(0.12)}
-          className="mt-14 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
-        >
-          {visible.map((professional) => (
-            <Reveal key={professional.id} as="div" variants={scaleIn}>
-              <Card as="article" hoverLift className="group flex h-full flex-col p-7">
+        <div className="mt-14 border-b border-border sm:mt-16">
+          {visible.map((professional, i) => (
+            <Reveal key={professional.id} as="div" variants={fadeUp} amount={0.4}>
+              <article className="grid grid-cols-1 gap-4 border-t border-border py-9 sm:grid-cols-12 sm:items-baseline sm:gap-8">
                 <span
                   aria-hidden
-                  className="flex h-14 w-14 items-center justify-center border border-border-strong font-display text-lg text-champagne-dark transition-transform duration-500 ease-[var(--ease-fluid)] group-hover:rotate-6"
+                  className="font-mono text-xs text-text-secondary/50 sm:col-span-1"
                 >
-                  {initials(professional.name)}
+                  {String(i + 1).padStart(2, '0')}
                 </span>
-                <h3 className="mt-5 font-display text-xl font-medium text-text-primary">
-                  {professional.name}
-                </h3>
-                <p className="mt-1 font-body text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-champagne-dark">
-                  {professional.specialty}
-                </p>
-                <p className="mt-4 text-sm leading-relaxed text-text-secondary">
+                <div className="sm:col-span-4">
+                  <h3 className="font-display text-2xl font-medium leading-tight text-text-primary sm:text-3xl">
+                    {professional.name}
+                  </h3>
+                  <p className="mt-1.5 font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-champagne-dark">
+                    {professional.specialty}
+                  </p>
+                </div>
+                <p className="text-sm leading-relaxed text-text-secondary sm:col-span-6 sm:col-start-7">
                   {professional.bio}
                 </p>
-              </Card>
+              </article>
             </Reveal>
           ))}
-        </Reveal>
+        </div>
       </Container>
     </section>
   );
