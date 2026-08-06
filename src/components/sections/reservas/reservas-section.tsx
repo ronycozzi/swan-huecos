@@ -157,7 +157,11 @@ export function ReservasSection({ services, professionals, closedWeekdays }: Res
     setHoldingSlot(false);
 
     if (!result.ok) {
-      setConflictMessage('Ese horario se acaba de ocupar. Elegí otro — actualizamos la disponibilidad.');
+      setConflictMessage(
+        result.reason === 'rate_limited'
+          ? 'Hiciste demasiados intentos seguidos. Esperá un minuto y volvé a intentar.'
+          : 'Ese horario se acaba de ocupar. Elegí otro — actualizamos la disponibilidad.',
+      );
       setSelectedTime(null);
       startSlotsTransition(async () => {
         const fresh = await getAvailableSlots(
@@ -199,7 +203,9 @@ export function ReservasSection({ services, professionals, closedWeekdays }: Res
       setConflictMessage(
         result.reason === 'conflict'
           ? 'Ese horario se acaba de ocupar. Elegí otro — actualizamos la disponibilidad.'
-          : 'No pudimos procesar la reserva. Revisá los datos e intentá de nuevo.',
+          : result.reason === 'rate_limited'
+            ? 'Hiciste demasiados intentos seguidos. Esperá un minuto y volvé a intentar.'
+            : 'No pudimos procesar la reserva. Revisá los datos e intentá de nuevo.',
       );
       if (result.reason === 'conflict' && selectedService && selectedDate) {
         setSelectedTime(null);

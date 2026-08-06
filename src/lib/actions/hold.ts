@@ -3,6 +3,9 @@
 import { db } from '@/lib/db';
 import { isProfessionalFreeForSlot, resolveAnyProfessional } from '@/lib/availability/engine';
 import { timeToMinutes, dateAtMinutes } from '@/lib/availability/time';
+import { isValidTime } from '@/lib/validation/contact';
+import { rateLimit } from '@/lib/rate-limit';
+import { getClientIp } from '@/lib/request-ip';
 
 const HOLD_TTL_MINUTES = 5;
 
@@ -15,7 +18,7 @@ export type CreateHoldInput = {
 
 export type CreateHoldResult =
   | { ok: true; holdId: string; expiresAt: string }
-  | { ok: false; reason: 'conflict' | 'invalid' };
+  | { ok: false; reason: 'conflict' | 'invalid' | 'rate_limited' };
 
 class HoldConflictError extends Error {}
 
@@ -27,7 +30,14 @@ class HoldConflictError extends Error {}
  * regardless of whether a hold exists.
  */
 export async function createHold(input: CreateHoldInput): Promise<CreateHoldResult> {
+  const ip = await getClientIp();
+  if (!rateLimit(`hold:${ip}`, 30, 5 * 60_000)) return { ok: false, reason: 'rate_limited' };
+
+  if (!isValidTime(input.time)) return { ok: false, reason: 'invalid' };
+
   const date = new Date(input.isoDate);
+  if (Number.isNaN(date.getTime())) return { ok: false, reason: 'invalid' };
+
   const service = await db.service.findUnique({ where: { id: input.serviceId, active: true } });
   if (!service) return { ok: false, reason: 'invalid' };
 

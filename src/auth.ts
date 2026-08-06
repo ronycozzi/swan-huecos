@@ -4,6 +4,13 @@ import bcrypt from 'bcryptjs';
 
 import { authConfig } from '@/auth.config';
 import { db } from '@/lib/db';
+import { rateLimit } from '@/lib/rate-limit';
+
+function getRequestIp(request: Request | undefined): string {
+  const forwarded = request?.headers.get('x-forwarded-for');
+  if (forwarded) return forwarded.split(',')[0].trim();
+  return request?.headers.get('x-real-ip') ?? 'unknown';
+}
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
@@ -14,11 +21,18 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         email: { label: 'Email', type: 'email' },
         password: { label: 'Contraseña', type: 'password' },
       },
-      authorize: async (credentials) => {
+      authorize: async (credentials, request) => {
         const email = typeof credentials?.email === 'string' ? credentials.email : undefined;
         const password =
           typeof credentials?.password === 'string' ? credentials.password : undefined;
         if (!email || !password) return null;
+
+        // Keyed by IP+email, not IP alone — one attacker guessing many
+        // emails from one IP still gets throttled per-email, and one IP
+        // shared by many legitimate users (NAT, office network) doesn't
+        // lock everyone out over one person's typos.
+        const ip = getRequestIp(request);
+        if (!rateLimit(`login:${ip}:${email}`, 5, 15 * 60_000)) return null;
 
         const user = await db.user.findUnique({ where: { email } });
         if (!user || !user.active) return null;

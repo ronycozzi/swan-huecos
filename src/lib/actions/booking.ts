@@ -10,6 +10,9 @@ import {
 } from '@/lib/availability/engine';
 import { timeToMinutes, dateAtMinutes } from '@/lib/availability/time';
 import { logNotification } from '@/lib/notifications';
+import { isValidPhone, isValidEmail, isValidTime, MAX_NAME_LENGTH, MAX_NOTES_LENGTH } from '@/lib/validation/contact';
+import { rateLimit } from '@/lib/rate-limit';
+import { getClientIp } from '@/lib/request-ip';
 
 export async function getAvailableSlots(
   serviceId: string,
@@ -38,7 +41,7 @@ export type CreateAppointmentInput = {
 
 export type CreateAppointmentResult =
   | { ok: true; publicCode: string }
-  | { ok: false; reason: 'conflict' | 'invalid' };
+  | { ok: false; reason: 'conflict' | 'invalid' | 'rate_limited' };
 
 function generatePublicCode(): string {
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -59,13 +62,33 @@ function generatePublicCode(): string {
 export async function createAppointment(
   input: CreateAppointmentInput,
 ): Promise<CreateAppointmentResult> {
-  const date = new Date(input.isoDate);
-  const service = await db.service.findUnique({ where: { id: input.serviceId, active: true } });
-  if (!service) return { ok: false, reason: 'invalid' };
+  // Manual/reschedule bookings from the admin panel are already behind auth
+  // — only the public web flow needs protecting from automated flooding.
+  if (input.source !== 'admin') {
+    const ip = await getClientIp();
+    if (!rateLimit(`booking:${ip}`, 10, 10 * 60_000)) return { ok: false, reason: 'rate_limited' };
+  }
 
-  if (!input.firstName.trim() || !input.lastName.trim() || !input.phone.trim()) {
+  const firstName = input.firstName.trim();
+  const lastName = input.lastName.trim();
+  const phone = input.phone.trim();
+  const email = input.email?.trim() || undefined;
+  const notes = input.notes?.trim() || undefined;
+
+  if (!firstName || !lastName || !phone) return { ok: false, reason: 'invalid' };
+  if (firstName.length > MAX_NAME_LENGTH || lastName.length > MAX_NAME_LENGTH) {
     return { ok: false, reason: 'invalid' };
   }
+  if (!isValidPhone(phone)) return { ok: false, reason: 'invalid' };
+  if (email && !isValidEmail(email)) return { ok: false, reason: 'invalid' };
+  if (notes && notes.length > MAX_NOTES_LENGTH) return { ok: false, reason: 'invalid' };
+  if (!isValidTime(input.time)) return { ok: false, reason: 'invalid' };
+
+  const date = new Date(input.isoDate);
+  if (Number.isNaN(date.getTime())) return { ok: false, reason: 'invalid' };
+
+  const service = await db.service.findUnique({ where: { id: input.serviceId, active: true } });
+  if (!service) return { ok: false, reason: 'invalid' };
 
   const startMinutes = timeToMinutes(input.time);
   const startsAt = dateAtMinutes(date, startMinutes);
@@ -94,15 +117,9 @@ export async function createAppointment(
         }
 
         const client = await tx.client.upsert({
-          where: { phone: input.phone },
-          update: { firstName: input.firstName, lastName: input.lastName, email: input.email },
-          create: {
-            firstName: input.firstName,
-            lastName: input.lastName,
-            phone: input.phone,
-            email: input.email,
-            consentAt: new Date(),
-          },
+          where: { phone },
+          update: { firstName, lastName, email },
+          create: { firstName, lastName, phone, email, consentAt: new Date() },
         });
 
         const code = generatePublicCode();
@@ -118,7 +135,7 @@ export async function createAppointment(
             endsAt,
             status,
             confirmationMode: service.confirmationMode,
-            notes: input.notes,
+            notes,
             source: input.source ?? 'web',
           },
         });
