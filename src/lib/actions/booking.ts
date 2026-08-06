@@ -1,0 +1,132 @@
+'use server';
+
+import { db } from '@/lib/db';
+import { Prisma } from '@/generated/prisma/client';
+import {
+  computeDaySlots,
+  isProfessionalFreeForSlot,
+  resolveAnyProfessional,
+  type ComputedSlot,
+} from '@/lib/availability/engine';
+import { timeToMinutes, dateAtMinutes } from '@/lib/availability/time';
+
+export async function getAvailableSlots(
+  serviceId: string,
+  professionalId: string | null,
+  isoDate: string,
+): Promise<ComputedSlot[]> {
+  const date = new Date(isoDate);
+  return computeDaySlots({ date, serviceId, professionalId });
+}
+
+export type CreateAppointmentInput = {
+  serviceId: string;
+  professionalId: string | null;
+  isoDate: string;
+  time: string;
+  firstName: string;
+  lastName: string;
+  phone: string;
+  email?: string;
+  notes?: string;
+};
+
+export type CreateAppointmentResult =
+  | { ok: true; publicCode: string }
+  | { ok: false; reason: 'conflict' | 'invalid' };
+
+function generatePublicCode(): string {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '';
+  for (let i = 0; i < 6; i += 1) {
+    code += alphabet[Math.floor(Math.random() * alphabet.length)];
+  }
+  return code;
+}
+
+/**
+ * Confirms immediately on success (automatic confirmation policy for green
+ * slots, per brief). Never trusts the client's slot state — re-validates
+ * inside a Serializable transaction so two concurrent bookings for the same
+ * slot can't both succeed; the loser gets a clear conflict result instead of
+ * a corrupted double-booking.
+ */
+export async function createAppointment(
+  input: CreateAppointmentInput,
+): Promise<CreateAppointmentResult> {
+  const date = new Date(input.isoDate);
+  const service = await db.service.findUnique({ where: { id: input.serviceId, active: true } });
+  if (!service) return { ok: false, reason: 'invalid' };
+
+  if (!input.firstName.trim() || !input.lastName.trim() || !input.phone.trim()) {
+    return { ok: false, reason: 'invalid' };
+  }
+
+  const startMinutes = timeToMinutes(input.time);
+  const startsAt = dateAtMinutes(date, startMinutes);
+  const endsAt = dateAtMinutes(date, startMinutes + service.durationMinutes);
+
+  try {
+    const publicCode = await db.$transaction(
+      async (tx) => {
+        const professionalId = input.professionalId
+          ? (await isProfessionalFreeForSlot(tx, input.professionalId, service, date, input.time))
+            ? input.professionalId
+            : null
+          : await resolveAnyProfessional(tx, input.serviceId, service, date, input.time);
+
+        if (!professionalId) {
+          throw new SlotConflictError();
+        }
+
+        const client = await tx.client.upsert({
+          where: { phone: input.phone },
+          update: { firstName: input.firstName, lastName: input.lastName, email: input.email },
+          create: {
+            firstName: input.firstName,
+            lastName: input.lastName,
+            phone: input.phone,
+            email: input.email,
+            consentAt: new Date(),
+          },
+        });
+
+        const code = generatePublicCode();
+
+        await tx.appointment.create({
+          data: {
+            publicCode: code,
+            clientId: client.id,
+            serviceId: service.id,
+            professionalId,
+            startsAt,
+            endsAt,
+            status: service.confirmationMode === 'automatic' ? 'confirmed' : 'pending',
+            confirmationMode: service.confirmationMode,
+            notes: input.notes,
+            source: 'web',
+          },
+        });
+
+        return code;
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+    );
+
+    return { ok: true, publicCode };
+  } catch (error) {
+    if (error instanceof SlotConflictError) return { ok: false, reason: 'conflict' };
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      // P2002: unique constraint (exact-slot race) — P2034: serializable write conflict.
+      if (error.code === 'P2002' || error.code === 'P2034') {
+        return { ok: false, reason: 'conflict' };
+      }
+    }
+    throw error;
+  }
+}
+
+class SlotConflictError extends Error {}
+
+// Client model needs a unique constraint on phone for the upsert above.
+// (declared in prisma/schema.prisma)

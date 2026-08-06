@@ -1,0 +1,100 @@
+@import 'tailwindcss';
+
+/* ---------------------------------------------------------------------- */
+/* Design tokens — Swan Estética                                          */
+/* Paleta cálida y ligeramente oscura dentro de un rango claro.           */
+/* No usar blanco puro como fondo principal.                              */
+/* ---------------------------------------------------------------------- */
+:root {
+  /* Superficies */
+  --bg-primary: #e8e7e3;
+  --bg-secondary: #dcdad5;
+  --surface: rgba(255, 255, 255, 0.42);
+  --surface-solid: #f1f0ec;
+
+  /* Texto */
+  --text-primary: #252523;
+  --text-secondary: #696762;
+
+  /* Bordes */
+  --border: rgba(61, 58, 52, 0.14);
+  --border-strong: rgba(61, 58, 52, 0.28);
+
+  /* Acento — usar con moderación: eyebrows, línea de corriente, CTA, estados activos */
+  --accent-champagne: #a78e70;
+  --accent-champagne-soft: rgba(167, 142, 112, 0.14);
+  --accent-dark: #5c5145;
+
+  /* Estados del calendario — nunca depender solo del color, siempre + ícono + texto */
+  --state-available: #3f6b4d;
+  --state-available-surface: rgba(63, 107, 77, 0.12);
+  --state-pending: #a8631f;
+  --state-pending-surface: rgba(168, 99, 31, 0.13);
+  --state-busy: #954139;
+  --state-busy-surface: rgba(149, 65, 57, 0.12);
+  --state-closed: #7a776f;
+  --state-closed-surface: rgba(122, 119, 111, 0.12);
+
+  /* Motion — un único lenguaje de movimiento consistente en toda la página */
+  --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 180ms;
+  --duration-base: 420ms;
+  --duration-slow: 800ms;
+  --duration-slower: 1400ms;
+}
+
+@theme inline {
+  --color-bg-primary: var(--bg-primary);
+  --color-bg-secondary: var(--bg-secondary);
+  --color-surface: var(--surface);
+  --color-surface-solid: var(--surface-solid);
+
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+
+  --color-champagne: var(--accent-champagne);
+  --color-champagne-soft: var(--accent-champagne-soft);
+  --color-champagne-dark: var(--accent-dark);
+
+  --color-state-available: var(--state-available);
+  --color-state-available-surface: var(--state-available-surface);
+  --color-state-pending: var(--state-pending);
+  --color-state-pending-surface: var(--state-pending-surface);
+  --color-state-busy: var(--state-busy);
+  --color-state-busy-surface: var(--state-busy-surface);
+  --color-state-closed: var(--state-closed);
+  --color-state-closed-surface: var(--state-closed-surface);
+
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+}
+
+* {
+  border-color: var(--border);
+}
+
+body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+/* Respeta la preferencia del sistema: desactiva movimiento no esencial */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+::selection {
+  background: var(--accent-champagne);
+  color: var(--bg-primary);
+}

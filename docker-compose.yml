@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: swan-estetica-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: swan
+      POSTGRES_PASSWORD: swan_dev_password
+      POSTGRES_DB: swan_estetica
+    ports:
+      - '5434:5432'
+    volumes:
+      - swan_estetica_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U swan -d swan_estetica']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  swan_estetica_pgdata:
