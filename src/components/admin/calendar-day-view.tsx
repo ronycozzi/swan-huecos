@@ -61,6 +61,12 @@ export function CalendarDayView({ appointments, professionals }: CalendarDayView
                     <AppointmentRowActions
                       appointmentId={appointment.id}
                       status={appointment.status as 'pending' | 'confirmed'}
+                      contact={{
+                        phone: appointment.client.phone,
+                        clientFirstName: appointment.client.firstName,
+                        serviceName: appointment.service.name,
+                        dateTimeLabel: timeFormatter.format(appointment.startsAt),
+                      }}
                     />
                     <AppointmentRescheduleTrigger
                       appointmentId={appointment.id}

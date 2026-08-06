@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { db } from '@/lib/db';
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { logAudit } from '@/lib/audit';
+import { logNotification } from '@/lib/notifications';
 
 function refresh() {
   revalidatePath('/admin');
@@ -34,14 +35,20 @@ export async function markNoShow(appointmentId: string) {
 
 export async function cancelAppointment(appointmentId: string) {
   const user = await requireAdmin();
-  await db.appointment.update({
+  const appointment = await db.appointment.update({
     where: { id: appointmentId },
     data: {
       status: 'cancelled_by_staff',
       cancelledAt: new Date(),
       cancellationReason: 'Cancelado desde el panel administrativo',
     },
+    include: { client: true },
   });
   await logAudit(user.id, 'appointment.cancelled_by_staff', 'Appointment', appointmentId);
+  await logNotification({
+    to: appointment.client.phone,
+    template: 'appointment_cancelled_by_staff',
+    payload: { publicCode: appointment.publicCode },
+  });
   refresh();
 }

@@ -69,6 +69,12 @@ export default async function AdminReservasPage() {
                         <AppointmentRowActions
                           appointmentId={appointment.id}
                           status={appointment.status as 'pending' | 'confirmed'}
+                          contact={{
+                            phone: appointment.client.phone,
+                            clientFirstName: appointment.client.firstName,
+                            serviceName: appointment.service.name,
+                            dateTimeLabel: dateTimeFormatter.format(appointment.startsAt),
+                          }}
                         />
                       ) : (
                         <span className="text-xs text-text-secondary">—</span>

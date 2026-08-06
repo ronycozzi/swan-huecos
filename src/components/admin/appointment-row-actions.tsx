@@ -10,14 +10,22 @@ import {
   markNoShow,
   cancelAppointment,
 } from '@/lib/actions/admin-appointments';
+import { buildWhatsAppLink } from '@/lib/whatsapp';
 
 type AppointmentRowActionsProps = {
   appointmentId: string;
   /** Only 'pending' unlocks "Confirmar" — everything else already offers complete/no-show/cancel. */
   status: 'pending' | 'confirmed';
+  /** When present, renders a "WhatsApp" link that opens a prefilled wa.me chat with the client. */
+  contact?: {
+    phone: string;
+    clientFirstName: string;
+    serviceName: string;
+    dateTimeLabel: string;
+  };
 };
 
-export function AppointmentRowActions({ appointmentId, status }: AppointmentRowActionsProps) {
+export function AppointmentRowActions({ appointmentId, status, contact }: AppointmentRowActionsProps) {
   const [confirmCancelOpen, setConfirmCancelOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const showToast = useToast();
@@ -31,6 +39,19 @@ export function AppointmentRowActions({ appointmentId, status }: AppointmentRowA
 
   return (
     <div className="flex flex-wrap gap-2">
+      {contact ? (
+        <a
+          href={buildWhatsAppLink(
+            contact.phone,
+            `Hola ${contact.clientFirstName}! Te escribimos de Swan Estética por tu turno de ${contact.serviceName} el ${contact.dateTimeLabel}.`,
+          )}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="border border-border px-2.5 py-1 text-xs text-text-secondary transition-colors hover:border-champagne-dark hover:text-champagne-dark"
+        >
+          WhatsApp
+        </a>
+      ) : null}
       {status === 'pending' ? (
         <button
           type="button"

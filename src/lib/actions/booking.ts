@@ -9,6 +9,7 @@ import {
   type ComputedSlot,
 } from '@/lib/availability/engine';
 import { timeToMinutes, dateAtMinutes } from '@/lib/availability/time';
+import { logNotification } from '@/lib/notifications';
 
 export async function getAvailableSlots(
   serviceId: string,
@@ -71,7 +72,7 @@ export async function createAppointment(
   const endsAt = dateAtMinutes(date, startMinutes + service.durationMinutes);
 
   try {
-    const publicCode = await db.$transaction(
+    const result = await db.$transaction(
       async (tx) => {
         // Consume the hold before checking freedom, so the client's own
         // hold doesn't count against itself in the check below. If the
@@ -105,6 +106,7 @@ export async function createAppointment(
         });
 
         const code = generatePublicCode();
+        const status = service.confirmationMode === 'automatic' ? 'confirmed' : 'pending';
 
         await tx.appointment.create({
           data: {
@@ -114,19 +116,25 @@ export async function createAppointment(
             professionalId,
             startsAt,
             endsAt,
-            status: service.confirmationMode === 'automatic' ? 'confirmed' : 'pending',
+            status,
             confirmationMode: service.confirmationMode,
             notes: input.notes,
             source: input.source ?? 'web',
           },
         });
 
-        return code;
+        return { code, phone: client.phone, status };
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
     );
 
-    return { ok: true, publicCode };
+    await logNotification({
+      to: result.phone,
+      template: result.status === 'confirmed' ? 'appointment_confirmed' : 'appointment_pending',
+      payload: { publicCode: result.code, serviceId: input.serviceId, isoDate: input.isoDate, time: input.time },
+    });
+
+    return { ok: true, publicCode: result.code };
   } catch (error) {
     if (error instanceof SlotConflictError) return { ok: false, reason: 'conflict' };
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
