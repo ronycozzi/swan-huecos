@@ -89,7 +89,7 @@ async function getProfessionalDayContext(
   day: Date,
   weekday: number,
 ): Promise<ProfessionalDayContext> {
-  const [weeklyAvailability, exception, appointments] = await Promise.all([
+  const [weeklyAvailability, exception, appointments, holds] = await Promise.all([
     client.professionalAvailability.findMany({
       where: { professionalId: professional.id, weekday },
     }),
@@ -100,6 +100,19 @@ async function getProfessionalDayContext(
       where: {
         professionalId: professional.id,
         status: { in: ['pending', 'confirmed'] },
+        startsAt: { gte: day, lt: endOfDay(day) },
+      },
+      include: { service: true },
+    }),
+    // Active holds occupy the slot the same way a real appointment does —
+    // this is what keeps two clients from both reaching checkout for the
+    // same slot. Expired holds are excluded here rather than swept by a
+    // background job (none exists in this deployment target); stale rows
+    // are opportunistically deleted in createHold instead.
+    client.appointmentHold.findMany({
+      where: {
+        professionalId: professional.id,
+        expiresAt: { gt: new Date() },
         startsAt: { gte: day, lt: endOfDay(day) },
       },
       include: { service: true },
@@ -132,6 +145,19 @@ async function getProfessionalDayContext(
     busyWindows.push({
       start: startMinutes - appointment.service.bufferBeforeMinutes,
       end: endMinutes + appointment.service.bufferAfterMinutes,
+    });
+  }
+
+  for (const hold of holds) {
+    const startMinutes = hold.startsAt.getHours() * 60 + hold.startsAt.getMinutes();
+    if (hold.service.mode === 'group') {
+      groupCounts.set(startMinutes, (groupCounts.get(startMinutes) ?? 0) + 1);
+      continue;
+    }
+    const endMinutes = hold.endsAt.getHours() * 60 + hold.endsAt.getMinutes();
+    busyWindows.push({
+      start: startMinutes - hold.service.bufferBeforeMinutes,
+      end: endMinutes + hold.service.bufferAfterMinutes,
     });
   }
 

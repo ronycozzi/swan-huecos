@@ -31,6 +31,8 @@ export type CreateAppointmentInput = {
   notes?: string;
   /** 'web' (public booking flow, default) or 'admin' (manual/reschedule from the panel). */
   source?: string;
+  /** Hold id from `createHold`, if the client went through the hold step. */
+  holdId?: string;
 };
 
 export type CreateAppointmentResult =
@@ -71,6 +73,15 @@ export async function createAppointment(
   try {
     const publicCode = await db.$transaction(
       async (tx) => {
+        // Consume the hold before checking freedom, so the client's own
+        // hold doesn't count against itself in the check below. If the
+        // check then fails and the transaction rolls back, the delete rolls
+        // back with it — harmless, since a real conflict means someone
+        // else's confirmed appointment already occupies the slot.
+        if (input.holdId) {
+          await tx.appointmentHold.deleteMany({ where: { id: input.holdId } });
+        }
+
         const professionalId = input.professionalId
           ? (await isProfessionalFreeForSlot(tx, input.professionalId, service, date, input.time))
             ? input.professionalId

@@ -22,6 +22,7 @@ import {
 import type { Service, Professional } from '@/lib/data/types';
 import type { ComputedSlot } from '@/lib/availability/engine';
 import { getAvailableSlots, createAppointment } from '@/lib/actions/booking';
+import { createHold, releaseHold } from '@/lib/actions/hold';
 import { formatDuration } from '@/lib/format';
 import { usePrefersReducedMotion } from '@/lib/hooks/use-prefers-reduced-motion';
 import { EASE_FLUID } from '@/lib/motion/variants';
@@ -91,6 +92,8 @@ export function ReservasSection({ services, professionals, closedWeekdays }: Res
   const [loadingSlots, startSlotsTransition] = useTransition();
   const [submitting, setSubmitting] = useState(false);
   const [conflictMessage, setConflictMessage] = useState<string | null>(null);
+  const [holdId, setHoldId] = useState<string | null>(null);
+  const [holdingSlot, setHoldingSlot] = useState(false);
 
   const selectedService = useMemo(
     () => services.find((s) => s.id === serviceId) ?? null,
@@ -129,7 +132,46 @@ export function ReservasSection({ services, professionals, closedWeekdays }: Res
 
   function goTo(index: number) {
     setConflictMessage(null);
-    setStep(Math.max(0, Math.min(STEP_LABELS.length - 1, index)));
+    const clamped = Math.max(0, Math.min(STEP_LABELS.length - 1, index));
+    // Stepping back past "Fecha y hora" abandons the held slot — it's no
+    // longer this client's reservation-in-progress once they leave it.
+    if (clamped < 3 && holdId) {
+      releaseHold(holdId).catch(() => {});
+      setHoldId(null);
+    }
+    setStep(clamped);
+  }
+
+  async function handleContinueToDetails() {
+    if (!selectedService || !selectedDate || !selectedTime || professionalId === undefined) return;
+    setHoldingSlot(true);
+    setConflictMessage(null);
+
+    const result = await createHold({
+      serviceId: selectedService.id,
+      professionalId,
+      isoDate: toLocalIsoDate(selectedDate),
+      time: selectedTime,
+    });
+
+    setHoldingSlot(false);
+
+    if (!result.ok) {
+      setConflictMessage('Ese horario se acaba de ocupar. Elegí otro — actualizamos la disponibilidad.');
+      setSelectedTime(null);
+      startSlotsTransition(async () => {
+        const fresh = await getAvailableSlots(
+          selectedService.id,
+          professionalId,
+          toLocalIsoDate(selectedDate),
+        );
+        setSlots(fresh);
+      });
+      return;
+    }
+
+    setHoldId(result.holdId);
+    setStep(3);
   }
 
   async function handleConfirm() {
@@ -147,9 +189,11 @@ export function ReservasSection({ services, professionals, closedWeekdays }: Res
       phone: form.phone,
       email: form.email || undefined,
       notes: form.notes || undefined,
+      holdId: holdId ?? undefined,
     });
 
     setSubmitting(false);
+    setHoldId(null);
 
     if (!result.ok) {
       setConflictMessage(
@@ -177,6 +221,7 @@ export function ReservasSection({ services, professionals, closedWeekdays }: Res
   }
 
   function resetFlow() {
+    if (holdId) releaseHold(holdId).catch(() => {});
     setStep(0);
     setServiceId(null);
     setProfessionalId(undefined);
@@ -185,6 +230,7 @@ export function ReservasSection({ services, professionals, closedWeekdays }: Res
     setForm(EMPTY_FORM);
     setPublicCode(null);
     setConflictMessage(null);
+    setHoldId(null);
   }
 
   const isSuccess = step === STEP_LABELS.length;
@@ -378,6 +424,9 @@ export function ReservasSection({ services, professionals, closedWeekdays }: Res
                       className="grid grid-cols-1 gap-4 sm:grid-cols-2"
                       onSubmit={(e) => e.preventDefault()}
                     >
+                      <p className="font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-champagne-dark sm:col-span-2">
+                        Reservamos este horario por 5 minutos mientras completás tus datos.
+                      </p>
                       <Input
                         label="Nombre"
                         required
@@ -467,8 +516,12 @@ export function ReservasSection({ services, professionals, closedWeekdays }: Res
                   {submitting ? 'Confirmando…' : 'Confirmar reserva'}
                 </Button>
               ) : (
-                <Button variant="primary" onClick={() => goTo(step + 1)} disabled={!canContinue}>
-                  Continuar
+                <Button
+                  variant="primary"
+                  onClick={step === 2 ? handleContinueToDetails : () => goTo(step + 1)}
+                  disabled={!canContinue || holdingSlot}
+                >
+                  {holdingSlot ? 'Verificando…' : 'Continuar'}
                 </Button>
               )}
             </div>
