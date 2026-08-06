@@ -1,11 +1,16 @@
 'use client';
 
-import { useEffect, useMemo, useState, useTransition, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, useTransition } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 
 import { Container } from '@/components/ui/container';
 import { SectionHeading } from '@/components/ui/section-heading';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Skeleton } from '@/components/ui/skeleton';
+import { ErrorState } from '@/components/ui/error-state';
 import { Calendar } from '@/components/sections/reservas/calendar';
 import { TimeSlots } from '@/components/sections/reservas/time-slots';
 import {
@@ -226,7 +231,12 @@ export function ReservasSection({ services, professionals }: ReservasSectionProp
                   transition={{ duration: 0.5, ease: EASE_FLUID }}
                   className="flex flex-col items-center gap-4 py-6 text-center"
                 >
-                  <span className="flex h-14 w-14 items-center justify-center rounded-full border border-state-available/40 bg-state-available-surface text-state-available">
+                  <span
+                    className={cn(
+                      'flex h-14 w-14 items-center justify-center rounded-full border',
+                      slotColors.available,
+                    )}
+                  >
                     <SlotStateIcon state="available" className="h-6 w-6" />
                   </span>
                   <h3 className="font-display text-2xl font-medium text-text-primary">
@@ -264,27 +274,16 @@ export function ReservasSection({ services, professionals }: ReservasSectionProp
                   {step === 0 && (
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       {services.map((service) => (
-                        <button
+                        <SelectionCard
                           key={service.id}
-                          type="button"
+                          selected={serviceId === service.id}
                           onClick={() => {
                             setServiceId(service.id);
                             setProfessionalId(undefined);
                           }}
-                          className={cn(
-                            'flex flex-col items-start border p-4 text-left transition-colors duration-200 hover:border-champagne-dark',
-                            serviceId === service.id
-                              ? 'border-champagne-dark bg-champagne-soft'
-                              : 'border-border',
-                          )}
-                        >
-                          <span className="font-display text-lg font-medium text-text-primary">
-                            {service.name}
-                          </span>
-                          <span className="mt-1 text-xs text-text-secondary">
-                            {formatDuration(service.durationMinutes)}
-                          </span>
-                        </button>
+                          title={service.name}
+                          subtitle={formatDuration(service.durationMinutes)}
+                        />
                       ))}
                     </div>
                   )}
@@ -292,42 +291,20 @@ export function ReservasSection({ services, professionals }: ReservasSectionProp
                   {step === 1 && selectedService && (
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       {eligibleProfessionals.map((professional) => (
-                        <button
+                        <SelectionCard
                           key={professional.id}
-                          type="button"
+                          selected={professionalId === professional.id}
                           onClick={() => setProfessionalId(professional.id)}
-                          className={cn(
-                            'flex flex-col items-start border p-4 text-left transition-colors duration-200 hover:border-champagne-dark',
-                            professionalId === professional.id
-                              ? 'border-champagne-dark bg-champagne-soft'
-                              : 'border-border',
-                          )}
-                        >
-                          <span className="font-display text-lg font-medium text-text-primary">
-                            {professional.name}
-                          </span>
-                          <span className="mt-1 text-xs text-text-secondary">
-                            {professional.specialty}
-                          </span>
-                        </button>
+                          title={professional.name}
+                          subtitle={professional.specialty}
+                        />
                       ))}
-                      <button
-                        type="button"
+                      <SelectionCard
+                        selected={professionalId === null}
                         onClick={() => setProfessionalId(null)}
-                        className={cn(
-                          'flex flex-col items-start border p-4 text-left transition-colors duration-200 hover:border-champagne-dark',
-                          professionalId === null
-                            ? 'border-champagne-dark bg-champagne-soft'
-                            : 'border-border',
-                        )}
-                      >
-                        <span className="font-display text-lg font-medium text-text-primary">
-                          Cualquier profesional disponible
-                        </span>
-                        <span className="mt-1 text-xs text-text-secondary">
-                          Te asignamos la primera disponible
-                        </span>
-                      </button>
+                        title="Cualquier profesional disponible"
+                        subtitle="Te asignamos la primera disponible"
+                      />
                     </div>
                   )}
 
@@ -350,9 +327,15 @@ export function ReservasSection({ services, professionals }: ReservasSectionProp
                             </div>
                             <div className="p-5">
                               {loadingSlots ? (
-                                <p className="text-sm text-text-secondary">
-                                  Consultando disponibilidad…
-                                </p>
+                                <div
+                                  className="grid grid-cols-3 gap-2.5 sm:grid-cols-4"
+                                  aria-label="Consultando disponibilidad"
+                                  role="status"
+                                >
+                                  {Array.from({ length: 8 }, (_, i) => (
+                                    <Skeleton key={i} className="h-11" />
+                                  ))}
+                                </div>
                               ) : (
                                 <>
                                   <TimeSlots
@@ -393,68 +376,54 @@ export function ReservasSection({ services, professionals }: ReservasSectionProp
                       className="grid grid-cols-1 gap-4 sm:grid-cols-2"
                       onSubmit={(e) => e.preventDefault()}
                     >
-                      <Field label="Nombre" required>
-                        <input
-                          required
-                          value={form.firstName}
-                          onChange={(e) => setForm((f) => ({ ...f, firstName: e.target.value }))}
-                          className={inputClass}
-                        />
-                      </Field>
-                      <Field label="Apellido" required>
-                        <input
-                          required
-                          value={form.lastName}
-                          onChange={(e) => setForm((f) => ({ ...f, lastName: e.target.value }))}
-                          className={inputClass}
-                        />
-                      </Field>
-                      <Field label="Teléfono" required>
-                        <input
-                          required
-                          type="tel"
-                          value={form.phone}
-                          onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
-                          className={inputClass}
-                        />
-                      </Field>
-                      <Field label="Email (opcional)">
-                        <input
-                          type="email"
-                          value={form.email}
-                          onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-                          className={inputClass}
-                        />
-                      </Field>
-                      <Field label="Observaciones (opcional)" className="sm:col-span-2">
-                        <textarea
-                          value={form.notes}
-                          onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
-                          rows={3}
-                          className={inputClass}
-                        />
-                      </Field>
-                      <label className="flex items-start gap-3 sm:col-span-2">
-                        <input
-                          type="checkbox"
-                          checked={form.consent}
-                          onChange={(e) => setForm((f) => ({ ...f, consent: e.target.checked }))}
-                          className="mt-1 h-4 w-4 accent-[var(--accent-champagne)]"
-                        />
-                        <span className="text-sm text-text-secondary">
-                          Acepto que mis datos se usen para gestionar esta reserva, según la
-                          política de privacidad.
-                        </span>
-                      </label>
+                      <Input
+                        label="Nombre"
+                        required
+                        value={form.firstName}
+                        onChange={(e) => setForm((f) => ({ ...f, firstName: e.target.value }))}
+                      />
+                      <Input
+                        label="Apellido"
+                        required
+                        value={form.lastName}
+                        onChange={(e) => setForm((f) => ({ ...f, lastName: e.target.value }))}
+                      />
+                      <Input
+                        label="Teléfono"
+                        required
+                        type="tel"
+                        value={form.phone}
+                        onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
+                      />
+                      <Input
+                        label="Email (opcional)"
+                        type="email"
+                        value={form.email}
+                        onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+                      />
+                      <Textarea
+                        label="Observaciones (opcional)"
+                        className="sm:col-span-2"
+                        value={form.notes}
+                        onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
+                      />
+                      <Checkbox
+                        label="Acepto que mis datos se usen para gestionar esta reserva, según la política de privacidad."
+                        className="sm:col-span-2"
+                        checked={form.consent}
+                        onChange={(e) => setForm((f) => ({ ...f, consent: e.target.checked }))}
+                      />
                     </form>
                   )}
 
                   {step === 4 && selectedService && (
                     <div>
                       {conflictMessage ? (
-                        <p className="mb-5 border border-state-busy/30 bg-state-busy-surface px-4 py-3 text-sm text-state-busy">
-                          {conflictMessage}
-                        </p>
+                        <ErrorState
+                          title="No pudimos confirmar la reserva"
+                          description={conflictMessage}
+                          className="mb-5"
+                        />
                       ) : null}
                       <dl className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
                         <SummaryItem label="Servicio" value={selectedService.name} />
@@ -508,28 +477,30 @@ export function ReservasSection({ services, professionals }: ReservasSectionProp
   );
 }
 
-const inputClass =
-  'w-full border border-border bg-transparent px-3.5 py-2.5 font-body text-sm text-text-primary outline-none transition-colors duration-200 focus:border-champagne-dark';
 
-function Field({
-  label,
-  required,
-  className,
-  children,
+function SelectionCard({
+  selected,
+  onClick,
+  title,
+  subtitle,
 }: {
-  label: string;
-  required?: boolean;
-  className?: string;
-  children: ReactNode;
+  selected: boolean;
+  onClick: () => void;
+  title: string;
+  subtitle: string;
 }) {
   return (
-    <label className={cn('flex flex-col gap-1.5', className)}>
-      <span className="font-body text-[0.75rem] font-semibold uppercase tracking-[0.1em] text-text-secondary">
-        {label}
-        {required && <span className="text-champagne-dark"> *</span>}
-      </span>
-      {children}
-    </label>
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        'flex flex-col items-start border p-4 text-left transition-colors duration-200 hover:border-champagne-dark',
+        selected ? 'border-champagne-dark bg-champagne-soft' : 'border-border',
+      )}
+    >
+      <span className="font-display text-lg font-medium text-text-primary">{title}</span>
+      <span className="mt-1 text-xs text-text-secondary">{subtitle}</span>
+    </button>
   );
 }
 

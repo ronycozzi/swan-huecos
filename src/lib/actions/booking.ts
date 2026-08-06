@@ -29,6 +29,8 @@ export type CreateAppointmentInput = {
   phone: string;
   email?: string;
   notes?: string;
+  /** 'web' (public booking flow, default) or 'admin' (manual/reschedule from the panel). */
+  source?: string;
 };
 
 export type CreateAppointmentResult =
@@ -104,7 +106,7 @@ export async function createAppointment(
             status: service.confirmationMode === 'automatic' ? 'confirmed' : 'pending',
             confirmationMode: service.confirmationMode,
             notes: input.notes,
-            source: 'web',
+            source: input.source ?? 'web',
           },
         });
 

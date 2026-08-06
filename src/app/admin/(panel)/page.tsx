@@ -1,4 +1,7 @@
 import { getDashboardMetrics } from '@/lib/queries/admin-dashboard';
+import { EmptyState } from '@/components/ui/empty-state';
+import { Badge } from '@/components/ui/badge';
+import { APPOINTMENT_STATUS_LABELS, APPOINTMENT_STATUS_TONE } from '@/lib/appointment-status';
 
 export const dynamic = 'force-dynamic';
 
@@ -42,7 +45,7 @@ export default async function AdminDashboardPage() {
           </h2>
           <div className="mt-3 border border-border bg-surface-solid">
             {today.length === 0 ? (
-              <p className="p-5 text-sm text-text-secondary">No hay turnos para hoy.</p>
+              <EmptyState title="No hay turnos para hoy" />
             ) : (
               <ul className="divide-y divide-border">
                 {today.map((appointment) => (
@@ -56,9 +59,9 @@ export default async function AdminDashboardPage() {
                         {appointment.professional.name}
                       </p>
                     </div>
-                    <span className="text-xs uppercase tracking-[0.06em] text-text-secondary">
-                      {appointment.status}
-                    </span>
+                    <Badge tone={APPOINTMENT_STATUS_TONE[appointment.status] ?? 'neutral'}>
+                      {APPOINTMENT_STATUS_LABELS[appointment.status] ?? appointment.status}
+                    </Badge>
                   </li>
                 ))}
               </ul>
@@ -72,7 +75,7 @@ export default async function AdminDashboardPage() {
           </h2>
           <div className="mt-3 border border-border bg-surface-solid">
             {upcoming.length === 0 ? (
-              <p className="p-5 text-sm text-text-secondary">No hay turnos próximos.</p>
+              <EmptyState title="No hay turnos próximos" />
             ) : (
               <ul className="divide-y divide-border">
                 {upcoming.map((appointment) => (

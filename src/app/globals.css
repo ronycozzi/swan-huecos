@@ -35,6 +35,36 @@
   --state-closed: #7a776f;
   --state-closed-surface: rgba(122, 119, 111, 0.12);
 
+  /* Semántico — mismo color físico que los estados de calendario, nombrado
+     por significado para uso fuera del contexto de reservas (badges, toasts,
+     mensajes de error/éxito). Una sola fuente de verdad, dos vocabularios. */
+  --semantic-success: var(--state-available);
+  --semantic-success-surface: var(--state-available-surface);
+  --semantic-warning: var(--state-pending);
+  --semantic-warning-surface: var(--state-pending-surface);
+  --semantic-danger: var(--state-busy);
+  --semantic-danger-surface: var(--state-busy-surface);
+  --semantic-neutral: var(--state-closed);
+  --semantic-neutral-surface: var(--state-closed-surface);
+
+  /* Radios — misma escala en toda la app, de lo pequeño (tags, inputs) a lo
+     grande (modal, drawer). Nunca rounded-full salvo elementos circulares
+     genuinos (avatares, dots de estado). */
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+
+  /* Sombra — una sola, para elevar modal/drawer/tarjetas en hover. No hay
+     escala de varias sombras: la elevación es binaria (plano u elevado). */
+  --shadow-elevated: 0 18px 40px -20px rgba(37, 37, 35, 0.35);
+
+  /* Tamaños de control — Button, Input, Select, Textarea comparten esta
+     escala para que un formulario nunca combine alturas inconsistentes. */
+  --control-height-sm: 32px;
+  --control-height-md: 40px;
+  --control-height-lg: 48px;
+
   /* Motion — un único lenguaje de movimiento consistente en toda la página */
   --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
@@ -68,6 +98,20 @@
   --color-state-busy-surface: var(--state-busy-surface);
   --color-state-closed: var(--state-closed);
   --color-state-closed-surface: var(--state-closed-surface);
+
+  --color-success: var(--semantic-success);
+  --color-success-surface: var(--semantic-success-surface);
+  --color-warning: var(--semantic-warning);
+  --color-warning-surface: var(--semantic-warning-surface);
+  --color-danger: var(--semantic-danger);
+  --color-danger-surface: var(--semantic-danger-surface);
+  --color-neutral: var(--semantic-neutral);
+  --color-neutral-surface: var(--semantic-neutral-surface);
+
+  --radius-xs: var(--radius-xs);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
 
   --font-display: var(--font-display);
   --font-body: var(--font-body);

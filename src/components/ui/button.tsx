@@ -11,7 +11,7 @@ type CommonProps = {
 };
 
 const base =
-  'group relative inline-flex items-center justify-center gap-2 rounded-[3px] px-7 py-3.5 ' +
+  'group relative inline-flex items-center justify-center gap-2 rounded-sm px-7 py-3.5 ' +
   'font-body text-[0.9375rem] font-medium tracking-[0.01em] ' +
   'transition-[color,background-color,border-color,transform] duration-300 ease-[var(--ease-fluid)] active:scale-[0.97] ' +
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-dark ' +
