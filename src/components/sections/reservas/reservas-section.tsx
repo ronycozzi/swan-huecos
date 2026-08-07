@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useMemo, useState, useTransition } from 'react';
+import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 
 import { Container } from '@/components/ui/container';
 import { SectionHeading } from '@/components/ui/section-heading';
+import { ParallaxLayer } from '@/components/motion/parallax-layer';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -81,6 +82,7 @@ function toLocalIsoDate(date: Date): string {
 
 export function ReservasSection({ services, professionals, closedWeekdays }: ReservasSectionProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
   const [step, setStep] = useState(0);
   const [serviceId, setServiceId] = useState<string | null>(null);
   const [professionalId, setProfessionalId] = useState<string | null | undefined>(undefined);
@@ -242,7 +244,15 @@ export function ReservasSection({ services, professionals, closedWeekdays }: Res
   const isSuccess = step === STEP_LABELS.length;
 
   return (
-    <section id="reservas" className="py-24 sm:py-32">
+    <section id="reservas" ref={sectionRef} className="relative overflow-hidden py-24 sm:py-32">
+      <ParallaxLayer
+        sectionRef={sectionRef}
+        speed={70}
+        className="pointer-events-none absolute -left-24 -top-24 -z-10 h-[32rem] w-[32rem] select-none rounded-full"
+        style={{
+          background: 'radial-gradient(50% 50% at 50% 50%, rgba(138,115,88,0.14) 0%, rgba(138,115,88,0) 70%)',
+        }}
+      />
       <Container>
         <SectionHeading
           eyebrow="Reservas"

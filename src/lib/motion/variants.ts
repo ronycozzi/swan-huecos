@@ -65,3 +65,15 @@ export const scaleIn: Variants = {
     transition: { duration: 0.6, ease: EASE_FLUID },
   },
 };
+
+/** For a single editorial focal point (a lede paragraph, a pull-quote) — more
+ * dramatic than fadeUp, reserved for one moment per section, not repeated. */
+export const scaleBlurIn: Variants = {
+  hidden: { opacity: 0, scale: 0.94, filter: 'blur(6px)' },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    filter: 'blur(0px)',
+    transition: { duration: 0.9, ease: EASE_SOFT },
+  },
+};

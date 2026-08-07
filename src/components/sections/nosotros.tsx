@@ -1,15 +1,31 @@
+'use client';
+
+import { useRef } from 'react';
+
 import { Container } from '@/components/ui/container';
 import { SectionHeading } from '@/components/ui/section-heading';
 import { Reveal } from '@/components/ui/reveal';
-import { staggerChildren, fadeUp } from '@/lib/motion/variants';
+import { ParallaxLayer } from '@/components/motion/parallax-layer';
+import { staggerChildren, fadeUp, scaleBlurIn } from '@/lib/motion/variants';
 import type { siteContent } from '@/lib/data/site-content';
 
 export function Nosotros({ content }: { content: (typeof siteContent)['nosotros'] }) {
   const { eyebrow, title, paragraphs } = content;
   const [lede, ...rest] = paragraphs;
+  const sectionRef = useRef<HTMLElement>(null);
 
   return (
-    <section id="nosotros" className="py-24 sm:py-32">
+    <section id="nosotros" ref={sectionRef} className="relative overflow-hidden py-24 sm:py-32">
+      <ParallaxLayer
+        sectionRef={sectionRef}
+        speed={110}
+        className="pointer-events-none absolute -right-6 top-0 -z-10 select-none sm:right-[6%]"
+      >
+        <span className="font-display text-[clamp(10rem,22vw,20rem)] italic leading-none text-champagne-dark/[0.07]">
+          “
+        </span>
+      </ParallaxLayer>
+
       <Container>
         <div className="grid grid-cols-1 gap-x-16 gap-y-12 lg:grid-cols-12">
           <div className="lg:col-span-5">
@@ -24,7 +40,7 @@ export function Nosotros({ content }: { content: (typeof siteContent)['nosotros'
             {lede ? (
               <Reveal
                 as="p"
-                variants={fadeUp}
+                variants={scaleBlurIn}
                 className="text-balance font-display text-[clamp(1.375rem,2.4vw,1.75rem)] font-medium italic leading-[1.35] text-text-primary"
               >
                 {lede}

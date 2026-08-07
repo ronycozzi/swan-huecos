@@ -45,7 +45,7 @@ export const DISTANCE = {
 
 export const SCALE = {
   breatheMin: 1,
-  breatheMax: 1.015,
+  breatheMax: 1.06,
   pressed: 0.98,
 } as const;
 

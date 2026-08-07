@@ -1,23 +1,53 @@
+'use client';
+
+import { useRef } from 'react';
+
 import { Container } from '@/components/ui/container';
 import { Reveal } from '@/components/ui/reveal';
-import { staggerChildren, fadeUp } from '@/lib/motion/variants';
+import { ParallaxLayer } from '@/components/motion/parallax-layer';
+import { staggerChildren, fadeUp, scaleBlurIn } from '@/lib/motion/variants';
 import { siteContent } from '@/lib/data/site-content';
 
 const year = new Date().getFullYear();
 
 export function Footer({ footer }: { footer: (typeof siteContent)['footer'] }) {
   const { brand, nav } = siteContent;
+  const sectionRef = useRef<HTMLElement>(null);
 
   return (
-    <footer className="border-t border-border bg-bg-secondary">
+    <footer ref={sectionRef} className="relative overflow-hidden border-t border-border bg-bg-secondary">
+      <ParallaxLayer
+        sectionRef={sectionRef}
+        speed={40}
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 select-none"
+      >
+        <div
+          className="mx-auto h-64 max-w-[1440px]"
+          style={{
+            background:
+              'radial-gradient(38% 60% at 15% 0%, rgba(138,115,88,0.12) 0%, rgba(138,115,88,0) 70%)',
+          }}
+        />
+      </ParallaxLayer>
+
+      {/* Closing bookend — echoes the Hero's opening wordmark at the other end of the page. */}
+      <Container className="pb-6 pt-16 sm:pt-20">
+        <Reveal
+          as="p"
+          variants={scaleBlurIn}
+          className="font-display text-[clamp(2.75rem,9vw,7rem)] font-medium leading-[0.95] tracking-[-0.01em] text-text-primary"
+        >
+          {brand.name}
+        </Reveal>
+      </Container>
+
       <Reveal
         as="div"
         variants={staggerChildren(0.1)}
         amount={0.15}
-        className="mx-auto grid w-full max-w-[1440px] grid-cols-1 gap-12 px-[clamp(1.25rem,5vw,5rem)] py-16 sm:grid-cols-2 lg:grid-cols-4"
+        className="mx-auto grid w-full max-w-[1440px] grid-cols-1 gap-12 px-[clamp(1.25rem,5vw,5rem)] pb-16 pt-6 sm:grid-cols-2 lg:grid-cols-4"
       >
         <Reveal as="div" variants={fadeUp}>
-          <p className="font-display text-xl font-medium text-text-primary">{brand.name}</p>
           <p className="mt-3 max-w-[26ch] text-sm leading-relaxed text-text-secondary">
             {footer.address}
           </p>

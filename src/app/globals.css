@@ -1,5 +1,14 @@
 @import 'tailwindcss';
 
+/* Tactile film-grain texture — generated inline via SVG feTurbulence, no
+   external asset. Tiled at native size; opacity/blend applied by the
+   consumer (see layout.tsx) so this class only owns the pattern itself. */
+.grain-overlay {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  mix-blend-mode: multiply;
+}
+
 /* ---------------------------------------------------------------------- */
 /* Design tokens — Swan Estética                                          */
 /* Paleta cálida y ligeramente oscura dentro de un rango claro.           */

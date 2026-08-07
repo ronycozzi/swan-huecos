@@ -1,14 +1,15 @@
 'use client';
 
 import { Fragment, useRef } from 'react';
-import { motion, useScroll, useTransform } from 'motion/react';
+import { motion, useScroll, useTransform, useMotionValue, useSpring } from 'motion/react';
 
 import { Button } from '@/components/ui/button';
 import { Container } from '@/components/ui/container';
+import { MagneticButton } from '@/components/motion/magnetic-button';
 import { usePrefersReducedMotion } from '@/lib/hooks/use-prefers-reduced-motion';
 import type { siteContent } from '@/lib/data/site-content';
 import { EASE_FLUID, EASE_SOFT } from '@/lib/motion/variants';
-import { DURATION, SCALE } from '@/lib/motion/tokens';
+import { DURATION, SCALE, SPRING } from '@/lib/motion/tokens';
 
 const wordVariants = {
   hidden: { opacity: 0, y: '110%' },
@@ -32,10 +33,35 @@ export function Hero({ content }: { content: (typeof siteContent)['hero'] }) {
   const fieldOpacity = useTransform(scrollYProgress, [0, 1], [1, 0]);
   const contentY = useTransform(scrollYProgress, [0, 1], ['0%', '8%']);
 
+  // Pointer-reactive depth — the field drifts toward the cursor, springed for
+  // a fluid follow instead of 1:1 tracking. A second, independent motion
+  // layer from the scroll-linked one above, so the two never fight over the
+  // same transform.
+  const pointerX = useMotionValue(0);
+  const pointerY = useMotionValue(0);
+  const springX = useSpring(pointerX, SPRING.smooth);
+  const springY = useSpring(pointerY, SPRING.smooth);
+  const pointerFieldX = useTransform(springX, [-1, 1], [-28, 28]);
+  const pointerFieldY = useTransform(springY, [-1, 1], [-22, 22]);
+
+  function handlePointerMove(event: React.PointerEvent<HTMLElement>) {
+    if (prefersReducedMotion || event.pointerType !== 'mouse') return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    pointerX.set(((event.clientX - rect.left) / rect.width - 0.5) * 2);
+    pointerY.set(((event.clientY - rect.top) / rect.height - 0.5) * 2);
+  }
+
+  function handlePointerLeave() {
+    pointerX.set(0);
+    pointerY.set(0);
+  }
+
   return (
     <section
       id="top"
       ref={sectionRef}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
       className="relative flex min-h-[100svh] items-center overflow-hidden pt-20"
     >
       <motion.div
@@ -49,29 +75,37 @@ export function Hero({ content }: { content: (typeof siteContent)['hero'] }) {
           className="absolute inset-0"
           style={prefersReducedMotion ? undefined : { y: fieldY, opacity: fieldOpacity }}
         >
-          <OrganicField idle={!prefersReducedMotion} />
+          {/* Pointer-reactive layer — independent from the scroll-linked
+              transform above, so the field drifts toward the cursor on top
+              of (not instead of) the scroll parallax. */}
+          <motion.div
+            className="absolute inset-0"
+            style={prefersReducedMotion ? undefined : { x: pointerFieldX, y: pointerFieldY }}
+          >
+            <OrganicField idle={!prefersReducedMotion} />
+          </motion.div>
           <div
             aria-hidden
             className="absolute inset-0"
             style={{
               background:
-                'radial-gradient(52% 46% at 22% 42%, rgba(232,231,227,0.55) 0%, rgba(232,231,227,0) 68%)',
+                'radial-gradient(58% 52% at 20% 40%, rgba(232,231,227,0.65) 0%, rgba(232,231,227,0) 70%)',
             }}
           />
-          {/* Second, independent light-shift layer — subtle, ambient, hidden on
-              mobile so small screens carry one fewer animated layer. */}
+          {/* Second, independent light-shift layer — hidden on mobile so
+              small screens carry one fewer animated layer. */}
           <motion.div
             aria-hidden
             className="absolute inset-0 hidden sm:block"
             style={{
               background:
-                'radial-gradient(46% 40% at 76% 28%, rgba(138,115,88,0.16) 0%, rgba(138,115,88,0) 70%)',
+                'radial-gradient(50% 44% at 76% 26%, rgba(138,115,88,0.26) 0%, rgba(138,115,88,0) 72%)',
             }}
-            animate={prefersReducedMotion ? undefined : { opacity: [0.4, 0.85, 0.4] }}
+            animate={prefersReducedMotion ? undefined : { opacity: [0.25, 1, 0.25] }}
             transition={
               prefersReducedMotion
                 ? undefined
-                : { duration: DURATION.ambient, repeat: Infinity, ease: 'easeInOut' }
+                : { duration: DURATION.ambient * 0.7, repeat: Infinity, ease: 'easeInOut' }
             }
           />
         </motion.div>
@@ -129,9 +163,11 @@ export function Hero({ content }: { content: (typeof siteContent)['hero'] }) {
                   transition={{ duration: 0.8, ease: EASE_FLUID, delay: 0.82 }}
                   className="flex flex-wrap items-center gap-x-8 gap-y-4 sm:col-span-5 sm:justify-end"
                 >
-                  <Button href="#reservas" variant="primary">
-                    {content.ctaPrimary}
-                  </Button>
+                  <MagneticButton>
+                    <Button href="#reservas" variant="primary">
+                      {content.ctaPrimary}
+                    </Button>
+                  </MagneticButton>
                   <Button href="#servicios" variant="ghost">
                     {content.ctaSecondary}
                   </Button>
@@ -173,10 +209,15 @@ function OrganicField({ idle }: { idle: boolean }) {
       aria-hidden="true"
       animate={
         idle
-          ? { x: [0, 10, 0, -10, 0], y: [0, -6, 0, 6, 0], scale: [SCALE.breatheMin, SCALE.breatheMax, SCALE.breatheMin] }
+          ? {
+              x: [0, 34, 0, -34, 0],
+              y: [0, -24, 0, 24, 0],
+              rotate: [0, 1.5, 0, -1.5, 0],
+              scale: [SCALE.breatheMin, SCALE.breatheMax, SCALE.breatheMin],
+            }
           : undefined
       }
-      transition={idle ? { duration: 22, repeat: Infinity, ease: 'easeInOut' } : undefined}
+      transition={idle ? { duration: 13, repeat: Infinity, ease: 'easeInOut' } : undefined}
     >
       <path
         d="M-100 620C160 560 260 760 560 700C860 640 940 420 1240 460C1460 490 1560 380 1720 340"

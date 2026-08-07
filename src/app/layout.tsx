@@ -60,6 +60,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${display.variable} ${body.variable} ${mono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-bg-primary text-text-primary font-body">
+        {/* Tactile film grain — pure CSS/SVG, no asset, no JS. `fixed` keeps it
+            out of the body's own flex layout entirely. */}
+        <div aria-hidden className="grain-overlay pointer-events-none fixed inset-0 z-[999] opacity-[0.05]" />
         {children}
       </body>
     </html>
