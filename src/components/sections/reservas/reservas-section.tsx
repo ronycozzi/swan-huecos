@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Container } from '@/components/ui/container';
 import { SectionHeading } from '@/components/ui/section-heading';
 import { ParallaxLayer } from '@/components/motion/parallax-layer';
+import { AnimatedLine } from '@/components/motion/animated-line';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -244,7 +245,8 @@ export function ReservasSection({ services, professionals, closedWeekdays }: Res
   const isSuccess = step === STEP_LABELS.length;
 
   return (
-    <section id="reservas" ref={sectionRef} className="relative overflow-hidden py-24 sm:py-32">
+    <section id="reservas" ref={sectionRef} className="relative z-0 overflow-hidden py-24 sm:py-32">
+      <AnimatedLine sectionRef={sectionRef} flip toBackground="var(--bg-primary)" />
       <ParallaxLayer
         sectionRef={sectionRef}
         speed={70}

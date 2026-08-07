@@ -8,7 +8,7 @@ import { SectionHeading } from '@/components/ui/section-heading';
 import { Reveal } from '@/components/ui/reveal';
 import { ServiceCard } from '@/components/sections/services/service-card';
 import { AnimatedLine } from '@/components/motion/animated-line';
-import { staggerChildren, fadeUp } from '@/lib/motion/variants';
+import { staggerChildren, depthUp } from '@/lib/motion/variants';
 import { STAGGER } from '@/lib/motion/tokens';
 import type { Service, Professional } from '@/lib/data/types';
 
@@ -42,7 +42,7 @@ export function ServicesSection({ services, professionals }: ServicesSectionProp
             className="mt-14 grid grid-cols-1 items-start gap-6 sm:grid-cols-2 lg:grid-cols-3"
           >
             {services.map((service) => (
-              <motion.div key={service.id} layout variants={fadeUp}>
+              <motion.div key={service.id} layout variants={depthUp}>
                 <ServiceCard
                   service={service}
                   professionals={professionals}

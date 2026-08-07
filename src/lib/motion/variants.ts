@@ -77,3 +77,16 @@ export const scaleBlurIn: Variants = {
     transition: { duration: 0.9, ease: EASE_SOFT },
   },
 };
+
+/** Grid items settling into place with real depth (y + scale together),
+ * not just a flat fade — used where a section's entrance should read as
+ * "arriving from behind the seam," not a generic list reveal. */
+export const depthUp: Variants = {
+  hidden: { opacity: 0, y: 48, scale: 0.94 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { duration: 0.8, ease: EASE_FLUID },
+  },
+};

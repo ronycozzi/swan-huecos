@@ -41,7 +41,8 @@ export default async function Home() {
         <Nosotros content={content.nosotros} />
         <SectionDivider />
         <Profesionales professionals={professionals} content={content.profesionales} />
-        <SectionDivider flip />
+        {/* No SectionDivider here — ReservasSection mounts its own scroll-linked
+            AnimatedLine for this seam, mirroring the Hero→Servicios treatment. */}
         <ReservasSection
           services={services}
           professionals={professionals}
