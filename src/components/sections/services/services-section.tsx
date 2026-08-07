@@ -1,10 +1,15 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { LayoutGroup, motion } from 'motion/react';
 
 import { Container } from '@/components/ui/container';
 import { SectionHeading } from '@/components/ui/section-heading';
+import { Reveal } from '@/components/ui/reveal';
 import { ServiceCard } from '@/components/sections/services/service-card';
+import { AnimatedLine } from '@/components/motion/animated-line';
+import { staggerChildren, fadeUp } from '@/lib/motion/variants';
+import { STAGGER } from '@/lib/motion/tokens';
 import type { Service, Professional } from '@/lib/data/types';
 
 type ServicesSectionProps = {
@@ -14,9 +19,15 @@ type ServicesSectionProps = {
 
 export function ServicesSection({ services, professionals }: ServicesSectionProps) {
   const [openId, setOpenId] = useState<string | null>(null);
+  const sectionRef = useRef<HTMLElement>(null);
 
   return (
-    <section id="servicios" className="bg-bg-secondary py-28 sm:py-36">
+    <section
+      id="servicios"
+      ref={sectionRef}
+      className="relative z-0 bg-bg-secondary py-28 sm:py-36"
+    >
+      <AnimatedLine sectionRef={sectionRef} />
       <Container>
         <SectionHeading
           eyebrow="Servicios"
@@ -24,19 +35,26 @@ export function ServicesSection({ services, professionals }: ServicesSectionProp
           description="Explorá cada servicio sin salir de esta página: duración orientativa, beneficios y con quién reservarlo."
         />
 
-        <div className="mt-14 grid grid-cols-1 items-start gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {services.map((service) => (
-            <ServiceCard
-              key={service.id}
-              service={service}
-              professionals={professionals}
-              isOpen={openId === service.id}
-              onToggle={() =>
-                setOpenId((current) => (current === service.id ? null : service.id))
-              }
-            />
-          ))}
-        </div>
+        <LayoutGroup>
+          <Reveal
+            as="div"
+            variants={staggerChildren(STAGGER.normal, 0.05)}
+            className="mt-14 grid grid-cols-1 items-start gap-6 sm:grid-cols-2 lg:grid-cols-3"
+          >
+            {services.map((service) => (
+              <motion.div key={service.id} layout variants={fadeUp}>
+                <ServiceCard
+                  service={service}
+                  professionals={professionals}
+                  isOpen={openId === service.id}
+                  onToggle={() =>
+                    setOpenId((current) => (current === service.id ? null : service.id))
+                  }
+                />
+              </motion.div>
+            ))}
+          </Reveal>
+        </LayoutGroup>
       </Container>
     </section>
   );

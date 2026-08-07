@@ -7,7 +7,8 @@ import { Button } from '@/components/ui/button';
 import { Container } from '@/components/ui/container';
 import { usePrefersReducedMotion } from '@/lib/hooks/use-prefers-reduced-motion';
 import type { siteContent } from '@/lib/data/site-content';
-import { EASE_FLUID } from '@/lib/motion/variants';
+import { EASE_FLUID, EASE_SOFT } from '@/lib/motion/variants';
+import { DURATION, SCALE } from '@/lib/motion/tokens';
 
 const wordVariants = {
   hidden: { opacity: 0, y: '110%' },
@@ -28,7 +29,7 @@ export function Hero({ content }: { content: (typeof siteContent)['hero'] }) {
   });
 
   const fieldY = useTransform(scrollYProgress, [0, 1], ['0%', '16%']);
-  const fieldOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0]);
+  const fieldOpacity = useTransform(scrollYProgress, [0, 1], [1, 0]);
   const contentY = useTransform(scrollYProgress, [0, 1], ['0%', '8%']);
 
   return (
@@ -40,17 +41,40 @@ export function Hero({ content }: { content: (typeof siteContent)['hero'] }) {
       <motion.div
         aria-hidden
         className="pointer-events-none absolute inset-0"
-        style={prefersReducedMotion ? undefined : { y: fieldY, opacity: fieldOpacity }}
+        initial={prefersReducedMotion ? undefined : { opacity: 0 }}
+        animate={prefersReducedMotion ? undefined : { opacity: 1 }}
+        transition={{ duration: DURATION.editorial, ease: EASE_SOFT }}
       >
-        <OrganicField idle={!prefersReducedMotion} />
-        <div
-          aria-hidden
+        <motion.div
           className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(52% 46% at 22% 42%, rgba(232,231,227,0.55) 0%, rgba(232,231,227,0) 68%)',
-          }}
-        />
+          style={prefersReducedMotion ? undefined : { y: fieldY, opacity: fieldOpacity }}
+        >
+          <OrganicField idle={!prefersReducedMotion} />
+          <div
+            aria-hidden
+            className="absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(52% 46% at 22% 42%, rgba(232,231,227,0.55) 0%, rgba(232,231,227,0) 68%)',
+            }}
+          />
+          {/* Second, independent light-shift layer — subtle, ambient, hidden on
+              mobile so small screens carry one fewer animated layer. */}
+          <motion.div
+            aria-hidden
+            className="absolute inset-0 hidden sm:block"
+            style={{
+              background:
+                'radial-gradient(46% 40% at 76% 28%, rgba(138,115,88,0.16) 0%, rgba(138,115,88,0) 70%)',
+            }}
+            animate={prefersReducedMotion ? undefined : { opacity: [0.4, 0.85, 0.4] }}
+            transition={
+              prefersReducedMotion
+                ? undefined
+                : { duration: DURATION.ambient, repeat: Infinity, ease: 'easeInOut' }
+            }
+          />
+        </motion.div>
       </motion.div>
 
       <motion.div style={prefersReducedMotion ? undefined : { y: contentY }} className="relative w-full">
@@ -82,7 +106,7 @@ export function Hero({ content }: { content: (typeof siteContent)['hero'] }) {
                         at this display scale instead of the inherited body size. */}
                     {i < titleWords.length - 1 ? (
                       <span className="inline-block font-display text-[clamp(2.75rem,6.4vw,6rem)]">
-                        {' '}
+                        {' '}
                       </span>
                     ) : null}
                   </Fragment>
@@ -147,7 +171,11 @@ function OrganicField({ idle }: { idle: boolean }) {
       preserveAspectRatio="xMidYMid slice"
       className="h-full w-full"
       aria-hidden="true"
-      animate={idle ? { x: [0, 10, 0, -10, 0], y: [0, -6, 0, 6, 0] } : undefined}
+      animate={
+        idle
+          ? { x: [0, 10, 0, -10, 0], y: [0, -6, 0, 6, 0], scale: [SCALE.breatheMin, SCALE.breatheMax, SCALE.breatheMin] }
+          : undefined
+      }
       transition={idle ? { duration: 22, repeat: Infinity, ease: 'easeInOut' } : undefined}
     >
       <path

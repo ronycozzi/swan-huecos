@@ -1,16 +1,16 @@
 'use client';
 
 import Image from 'next/image';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Tag } from '@/components/ui/tag';
 import { usePrefersReducedMotion } from '@/lib/hooks/use-prefers-reduced-motion';
-import { useAutoHeight } from '@/lib/hooks/use-auto-height';
 import { formatDuration } from '@/lib/format';
 import type { Professional, Service } from '@/lib/data/types';
 import { EASE_FLUID } from '@/lib/motion/variants';
+import { DURATION, SPRING } from '@/lib/motion/tokens';
 import { cn } from '@/lib/cn';
 
 type ServiceCardProps = {
@@ -24,7 +24,6 @@ export function ServiceCard({ service, professionals, isOpen, onToggle }: Servic
   const prefersReducedMotion = usePrefersReducedMotion();
   const panelId = `service-panel-${service.id}`;
   const buttonId = `service-trigger-${service.id}`;
-  const { ref: contentRef, height, onTransitionEnd } = useAutoHeight(isOpen);
 
   const assignedProfessionals = service.professionalIds.length
     ? professionals.filter((p) => service.professionalIds.includes(p.id))
@@ -97,67 +96,76 @@ export function ServiceCard({ service, professionals, isOpen, onToggle }: Servic
         </span>
       </button>
 
-      <div
+      <motion.div
         id={panelId}
         role="region"
         aria-labelledby={buttonId}
         inert={!isOpen}
-        onTransitionEnd={onTransitionEnd}
-        style={{ height: typeof height === 'number' ? `${height}px` : height }}
-        className={cn(
-          'shrink-0 overflow-hidden px-7',
-          !prefersReducedMotion && 'transition-[height] duration-500 ease-[var(--ease-fluid)]',
-        )}
+        layout
+        transition={
+          prefersReducedMotion ? { duration: 0 } : { type: 'spring', ...SPRING.layout }
+        }
+        className="shrink-0 overflow-hidden px-7"
       >
-        <div ref={contentRef}>
-          <div className="border-t border-border pb-7 pt-6">
-            <p className="text-sm leading-relaxed text-text-secondary">
-              {service.fullDescription}
-            </p>
+        <AnimatePresence initial={false}>
+          {isOpen ? (
+            <motion.div
+              key="content"
+              initial={prefersReducedMotion ? undefined : { opacity: 0 }}
+              animate={prefersReducedMotion ? undefined : { opacity: 1 }}
+              exit={prefersReducedMotion ? undefined : { opacity: 0 }}
+              transition={{ duration: prefersReducedMotion ? 0 : DURATION.rapid }}
+            >
+              <div className="border-t border-border pb-7 pt-6">
+                <p className="text-sm leading-relaxed text-text-secondary">
+                  {service.fullDescription}
+                </p>
 
-            <ul className="mt-5 space-y-2">
-              {service.benefits.map((benefit) => (
-                <li key={benefit} className="flex items-center gap-3 text-sm text-text-primary">
-                  <span aria-hidden className="h-px w-4 shrink-0 bg-champagne-dark" />
-                  {benefit}
-                </li>
-              ))}
-            </ul>
+                <ul className="mt-5 space-y-2">
+                  {service.benefits.map((benefit) => (
+                    <li key={benefit} className="flex items-center gap-3 text-sm text-text-primary">
+                      <span aria-hidden className="h-px w-4 shrink-0 bg-champagne-dark" />
+                      {benefit}
+                    </li>
+                  ))}
+                </ul>
 
-            <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-border pt-5 text-sm">
-              <div>
-                <dt className="font-mono text-[0.625rem] font-medium uppercase tracking-[0.14em] text-text-secondary">
-                  Duración orientativa
-                </dt>
-                <dd className="mt-1 text-text-primary">
-                  {formatDuration(service.durationMinutes)}
-                </dd>
+                <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-border pt-5 text-sm">
+                  <div>
+                    <dt className="font-mono text-[0.625rem] font-medium uppercase tracking-[0.14em] text-text-secondary">
+                      Duración orientativa
+                    </dt>
+                    <dd className="mt-1 text-text-primary">
+                      {formatDuration(service.durationMinutes)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="font-mono text-[0.625rem] font-medium uppercase tracking-[0.14em] text-text-secondary">
+                      {service.mode === 'group' ? 'Modalidad' : 'Profesional'}
+                    </dt>
+                    <dd className="mt-1 text-text-primary">
+                      {service.mode === 'group'
+                        ? `Clase grupal · cupo ${service.capacity ?? '—'}`
+                        : assignedProfessionals?.map((p) => p.name).join(', ') ||
+                          'Cualquier profesional disponible'}
+                    </dd>
+                  </div>
+                </dl>
+
+                {service.priceVisible && service.price ? (
+                  <p className="mt-4 text-sm text-text-primary">
+                    Desde <span className="font-mono">${service.price}</span>
+                  </p>
+                ) : null}
+
+                <Button href="#reservas" variant="primary" className="mt-7 w-full sm:w-auto">
+                  Reservar este servicio
+                </Button>
               </div>
-              <div>
-                <dt className="font-mono text-[0.625rem] font-medium uppercase tracking-[0.14em] text-text-secondary">
-                  {service.mode === 'group' ? 'Modalidad' : 'Profesional'}
-                </dt>
-                <dd className="mt-1 text-text-primary">
-                  {service.mode === 'group'
-                    ? `Clase grupal · cupo ${service.capacity ?? '—'}`
-                    : assignedProfessionals?.map((p) => p.name).join(', ') ||
-                      'Cualquier profesional disponible'}
-                </dd>
-              </div>
-            </dl>
-
-            {service.priceVisible && service.price ? (
-              <p className="mt-4 text-sm text-text-primary">
-                Desde <span className="font-mono">${service.price}</span>
-              </p>
-            ) : null}
-
-            <Button href="#reservas" variant="primary" className="mt-7 w-full sm:w-auto">
-              Reservar este servicio
-            </Button>
-          </div>
-        </div>
-      </div>
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
+      </motion.div>
     </Card>
   );
 }

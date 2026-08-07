@@ -34,7 +34,8 @@ export default async function Home() {
       <Header ctaPrimary={content.hero.ctaPrimary} />
       <main>
         <Hero content={content.hero} />
-        <SectionDivider />
+        {/* No SectionDivider here — ServicesSection mounts its own scroll-linked
+            AnimatedLine for this seam (see docs/motion/MOTION-AUDIT.md). */}
         <ServicesSection services={services} professionals={professionals} />
         <SectionDivider flip />
         <Nosotros content={content.nosotros} />
