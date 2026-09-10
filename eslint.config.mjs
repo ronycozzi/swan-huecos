@@ -12,6 +12,14 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Playwright's generated output. These are gitignored, but eslint does
+    // not read .gitignore — without this, linting the bundled HTML report
+    // produces thousands of errors from minified vendor code and buries any
+    // real finding.
+    "playwright-report/**",
+    "test-results/**",
+    "blob-report/**",
+    "playwright/.cache/**",
   ]),
 ]);
 

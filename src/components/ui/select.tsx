@@ -33,7 +33,7 @@ export function Select({
   const selectId = id ?? generatedId;
 
   return (
-    <FieldShell label={label} htmlFor={selectId} required={required} error={error} hint={hint}>
+    <FieldShell label={label} htmlFor={selectId} required={required} error={error} hint={hint} className={className}>
       {(describedBy) => (
         <div className="relative">
           <select
@@ -42,11 +42,11 @@ export function Select({
             aria-invalid={Boolean(error)}
             aria-describedby={describedBy}
             className={cn(
-              'w-full appearance-none border bg-transparent px-3.5 pr-9 font-body text-text-primary outline-none transition-colors duration-200',
+              'w-full appearance-none border bg-transparent px-3.5 pr-9 font-body text-text-primary transition-colors duration-200',
+              'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-dark',
               controlHeightClass[size],
               controlTextClass[size],
               error ? 'border-danger' : 'border-border focus:border-champagne-dark',
-              className,
             )}
             {...props}
           >

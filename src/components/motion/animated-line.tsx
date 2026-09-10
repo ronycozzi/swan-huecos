@@ -1,5 +1,6 @@
 'use client';
 
+import { useId } from 'react';
 import { motion, useScroll, useTransform } from 'motion/react';
 
 import { usePrefersReducedMotion } from '@/lib/hooks/use-prefers-reduced-motion';
@@ -14,8 +15,8 @@ type AnimatedLineProps = {
 };
 
 /**
- * The real narrative line — replaces the "draw once then idle" feel of
- * `CurrentLine` for a section seam. Mounted as the first child of the
+ * The narrative line marking every section seam on the page — one motion
+ * language, not one-off dividers. Mounted as the first child of the
  * *entering* section: that section paints its own background before its
  * children, so this can sit at `-z-10` (visible above that background,
  * behind normal content) and bleed upward past the section's own top edge
@@ -26,29 +27,40 @@ type AnimatedLineProps = {
  * scrubbed against the scroll distance of the seam itself, not a
  * `whileInView` once-trigger — this is what makes it progress with scroll
  * instead of just decorating a moment. Pairs the line with a background
- * crossfade (transparent → the entering section's color) so the two
- * sections' backgrounds blend across the seam instead of cutting hard at
- * the section boundary.
+ * crossfade (transparent → the entering section's color, across the full
+ * band) so the previous section's own texture and lines keep showing
+ * through near the top of the seam instead of getting pasted over by a
+ * flat rectangle — only the bottom of the band commits to the entering
+ * section's solid color.
  */
-export function AnimatedLine({ sectionRef, flip = false, toBackground = 'var(--bg-secondary)' }: AnimatedLineProps) {
+export function AnimatedLine({
+  sectionRef,
+  flip = false,
+  toBackground = 'var(--bg-secondary)',
+}: AnimatedLineProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ['start 0.95', 'start 0.1'],
   });
   const pathLength = useTransform(scrollYProgress, [0, 1], [0, 1]);
-  const gradId = flip ? 'swan-line-desktop-b' : 'swan-line-desktop-a';
-  const gradIdMobile = flip ? 'swan-line-mobile-b' : 'swan-line-mobile-a';
+  // Unique per mount — this component is mounted 5 times on the same page
+  // (once per section seam), and `flip` only has two states, so a
+  // hardcoded id collided across sections (invalid duplicate SVG ids,
+  // `url(#...)` resolving to the wrong section's gradient).
+  const uid = useId();
+  const gradId = `swan-line-desktop-${uid}`;
+  const gradIdMobile = `swan-line-mobile-${uid}`;
 
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 -top-[clamp(160px,20vw,260px)] -z-10 h-[clamp(260px,34vw,420px)] overflow-hidden"
+      className="pointer-events-none absolute inset-x-0 -top-[clamp(220px,28vw,340px)] -z-10 h-[clamp(340px,44vw,560px)] overflow-hidden"
     >
       {/* Background crossfade — smooths the hard color cut between sections. */}
       <div
         className="absolute inset-0"
-        style={{ background: `linear-gradient(to bottom, transparent 0%, ${toBackground} 88%)` }}
+        style={{ background: `linear-gradient(to bottom, transparent 0%, ${toBackground} 100%)` }}
       />
       <svg
         viewBox="0 0 1440 560"
@@ -58,14 +70,15 @@ export function AnimatedLine({ sectionRef, flip = false, toBackground = 'var(--b
         <defs>
           <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="0.2">
             <stop offset="0%" stopColor="var(--accent-champagne)" stopOpacity="0.95" />
-            <stop offset="50%" stopColor="var(--accent-dark)" stopOpacity="0.75" />
+            <stop offset="35%" stopColor="var(--accent-wine)" stopOpacity="0.8" />
+            <stop offset="65%" stopColor="var(--accent-dark)" stopOpacity="0.75" />
             <stop offset="100%" stopColor="var(--accent-champagne)" stopOpacity="0.95" />
           </linearGradient>
         </defs>
         <motion.path
           d="M-40 220C180 300 320 140 560 210C800 280 880 100 1120 190C1300 260 1380 160 1480 220"
-          stroke="var(--accent-champagne)"
-          strokeOpacity={0.22}
+          stroke="var(--accent-wine)"
+          strokeOpacity={0.2}
           strokeWidth={5}
           strokeLinecap="round"
           fill="none"
@@ -88,7 +101,7 @@ export function AnimatedLine({ sectionRef, flip = false, toBackground = 'var(--b
         <defs>
           <linearGradient id={gradIdMobile} x1="0" y1="0" x2="1" y2="0.2">
             <stop offset="0%" stopColor="var(--accent-champagne)" stopOpacity="0.95" />
-            <stop offset="60%" stopColor="var(--accent-dark)" stopOpacity="0.75" />
+            <stop offset="45%" stopColor="var(--accent-wine)" stopOpacity="0.8" />
             <stop offset="100%" stopColor="var(--accent-champagne)" stopOpacity="0.95" />
           </linearGradient>
         </defs>

@@ -1,0 +1,505 @@
+{
+  "schema_version": "1.0",
+  "tools": {
+    "nextjs": {
+      "name": "Next.js",
+      "available": false,
+      "evidence": [],
+      "access": [
+        "framework",
+        "library"
+      ],
+      "status": "catalog_candidate",
+      "auth": "none"
+    },
+    "node_runtime": {
+      "name": "Node.js Runtime",
+      "available": true,
+      "evidence": [
+        {
+          "command": "node",
+          "path": "C:\\Program Files\\nodejs\\node.EXE"
+        }
+      ],
+      "access": [
+        "runtime",
+        "cli"
+      ],
+      "status": "stable_standard",
+      "auth": "none"
+    },
+    "npm": {
+      "name": "npm",
+      "available": true,
+      "evidence": [
+        {
+          "command": "npm",
+          "path": "C:\\Program Files\\nodejs\\npm.CMD"
+        }
+      ],
+      "access": [
+        "package_manager",
+        "cli"
+      ],
+      "status": "stable_standard",
+      "auth": "none"
+    },
+    "vite": {
+      "name": "Vite",
+      "available": false,
+      "evidence": [],
+      "access": [
+        "build_tool",
+        "cli"
+      ],
+      "status": "catalog_candidate",
+      "auth": "none"
+    },
+    "pnpm": {
+      "name": "pnpm",
+      "available": true,
+      "evidence": [
+        {
+          "command": "pnpm",
+          "path": "C:\\Users\\Usuario\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\bin\\fallback\\pnpm.CMD"
+        }
+      ],
+      "access": [
+        "package_manager",
+        "cli"
+      ],
+      "status": "catalog_candidate",
+      "auth": "none"
+    },
+    "astro": {
+      "name": "Astro",
+      "available": false,
+      "evidence": [],
+      "access": [
+        "framework",
+        "cli"
+      ],
+      "status": "catalog_candidate",
+      "auth": "none"
+    },
+    "playwright_cli": {
+      "name": "Playwright CLI",
+      "available": false,
+      "evidence": [],
+      "access": [
+        "cli",
+        "skill"
+      ],
+      "status": "current_verified",
+      "auth": "none"
+    },
+    "playwright_agents": {
+      "name": "Playwright Test Agents",
+      "available": true,
+      "evidence": [
+        {
+          "command": "npx",
+          "path": "C:\\Program Files\\nodejs\\npx.CMD"
+        }
+      ],
+      "access": [
+        "cli",
+        "agent"
+      ],
+      "status": "current_verified",
+      "auth": "none"
+    },
+    "agent_browser": {
+      "name": "Vercel agent-browser",
+      "available": false,
+      "evidence": [],
+      "access": [
+        "cli",
+        "skill"
+      ],
+      "status": "current_verified",
+      "auth": "none"
+    },
+    "docker": {
+      "name": "Docker",
+      "available": true,
+      "evidence": [
+        {
+          "command": "docker",
+          "path": "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.EXE"
+        }
+      ],
+      "access": [
+        "cli"
+      ],
+      "status": "stable_standard",
+      "auth": "none"
+    },
+    "docker_compose": {
+      "name": "Docker Compose",
+      "available": true,
+      "evidence": [
+        {
+          "command": "docker",
+          "path": "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.EXE"
+        }
+      ],
+      "access": [
+        "cli"
+      ],
+      "status": "stable_standard",
+      "auth": "none"
+    },
+    "kubectl": {
+      "name": "kubectl",
+      "available": true,
+      "evidence": [
+        {
+          "command": "kubectl",
+          "path": "C:\\Program Files\\Docker\\Docker\\resources\\bin\\kubectl.EXE"
+        }
+      ],
+      "access": [
+        "cli"
+      ],
+      "status": "catalog_candidate",
+      "auth": "none"
+    },
+    "helm": {
+      "name": "Helm",
+      "available": false,
+      "evidence": [],
+      "access": [
+        "cli"
+      ],
+      "status": "catalog_candidate",
+      "auth": "none"
+    },
+    "context7": {
+      "name": "Context7",
+      "available": false,
+      "evidence": [],
+      "access": [
+        "plugin",
+        "mcp",
+        "cli",
+        "skill"
+      ],
+      "status": "current_verified",
+      "auth": "none"
+    },
+    "github_cli": {
+      "name": "GitHub CLI",
+      "available": true,
+      "evidence": [
+        {
+          "command": "gh",
+          "path": "C:\\Program Files\\GitHub CLI\\gh.EXE"
+        }
+      ],
+      "access": [
+        "cli"
+      ],
+      "status": "stable_standard",
+      "auth": "none"
+    },
+    "ripgrep": {
+      "name": "ripgrep",
+      "available": true,
+      "evidence": [
+        {
+          "command": "rg",
+          "path": "C:\\Users\\Usuario\\AppData\\Local\\OpenAI\\Codex\\bin\\69b0fa6fcdec2587\\rg.EXE"
+        }
+      ],
+      "access": [
+        "cli"
+      ],
+      "status": "stable_standard",
+      "auth": "none"
+    },
+    "github_mcp": {
+      "name": "GitHub MCP Server",
+      "available": false,
+      "evidence": [],
+      "access": [
+        "mcp"
+      ],
+      "status": "catalog_candidate",
+      "auth": "none"
+    },
+    "git": {
+      "name": "Git",
+      "available": true,
+      "evidence": [
+        {
+          "command": "git",
+          "path": "C:\\Program Files\\Git\\cmd\\git.EXE"
+        }
+      ],
+      "access": [
+        "cli"
+      ],
+      "status": "stable_standard",
+      "auth": "none"
+    },
+    "jq": {
+      "name": "jq",
+      "available": false,
+      "evidence": [],
+      "access": [
+        "cli"
+      ],
+      "status": "stable_standard",
+      "auth": "none"
+    },
+    "fd": {
+      "name": "fd",
+      "available": false,
+      "evidence": [],
+      "access": [
+        "cli"
+      ],
+      "status": "stable_standard",
+      "auth": "none"
+    },
+    "tokei": {
+      "name": "tokei",
+      "available": false,
+      "evidence": [],
+      "access": [
+        "cli"
+      ],
+      "status": "catalog_candidate",
+      "auth": "none"
+    },
+    "sauro_architecture_explorer": {
+      "name": "SAURO Architecture Space Explorer",
+      "available": true,
+      "evidence": [
+        {
+          "command": "python",
+          "path": "C:\\Users\\Usuario\\AppData\\Local\\Microsoft\\WindowsApps\\python.EXE"
+        }
+      ],
+      "access": [
+        "local_script"
+      ],
+      "status": "internal",
+      "auth": "none"
+    },
+    "github_actions": {
+      "name": "GitHub Actions",
+      "available": false,
+      "evidence": [],
+      "access": [
+        "github"
+      ],
+      "status": "stable_standard",
+      "auth": "none"
+    },
+    "lighthouse_ci": {
+      "name": "Lighthouse CI",
+      "available": false,
+      "evidence": [],
+      "access": [
+        "cli"
+      ],
+      "status": "catalog_candidate",
+      "auth": "none"
+    },
+    "chrome_devtools_agents": {
+      "name": "Chrome DevTools for Agents",
+      "available": false,
+      "evidence": [],
+      "access": [
+        "mcp"
+      ],
+      "status": "current_verified",
+      "auth": "none"
+    },
+    "lighthouse": {
+      "name": "Lighthouse",
+      "available": false,
+      "evidence": [],
+      "access": [
+        "cli"
+      ],
+      "status": "catalog_candidate",
+      "auth": "none"
+    },
+    "webpagetest": {
+      "name": "WebPageTest",
+      "available": false,
+      "evidence": [],
+      "access": [
+        "api",
+        "web"
+      ],
+      "status": "catalog_candidate",
+      "auth": "none"
+    },
+    "sauro_requirements": {
+      "name": "SAURO Requirements Method",
+      "available": false,
+      "evidence": [],
+      "access": [
+        "skill",
+        "local_method"
+      ],
+      "status": "internal",
+      "auth": "none"
+    },
+    "axe_playwright": {
+      "name": "axe-core + Playwright",
+      "available": false,
+      "evidence": [],
+      "access": [
+        "library"
+      ],
+      "status": "catalog_candidate",
+      "auth": "none"
+    },
+    "ast_grep": {
+      "name": "ast-grep",
+      "available": true,
+      "evidence": [
+        {
+          "command": "ast-grep",
+          "path": "C:\\Users\\Usuario\\AppData\\Local\\Microsoft\\WinGet\\Packages\\ast-grep.ast-grep_Microsoft.Winget.Source_8wekyb3d8bbwe\\ast-grep.EXE"
+        },
+        {
+          "command": "sg",
+          "path": "C:\\Users\\Usuario\\AppData\\Local\\Microsoft\\WinGet\\Packages\\ast-grep.ast-grep_Microsoft.Winget.Source_8wekyb3d8bbwe\\sg.EXE"
+        }
+      ],
+      "access": [
+        "cli",
+        "library"
+      ],
+      "status": "current_verified",
+      "auth": "none"
+    },
+    "semgrep": {
+      "name": "Semgrep",
+      "available": true,
+      "evidence": [
+        {
+          "command": "semgrep",
+          "path": "C:\\Users\\Usuario\\.local\\bin\\semgrep.EXE"
+        }
+      ],
+      "access": [
+        "cli"
+      ],
+      "status": "catalog_candidate",
+      "auth": "none"
+    },
+    "eslint": {
+      "name": "ESLint",
+      "available": false,
+      "evidence": [],
+      "access": [
+        "cli",
+        "library"
+      ],
+      "status": "stable_standard",
+      "auth": "none"
+    },
+    "typescript": {
+      "name": "TypeScript compiler",
+      "available": false,
+      "evidence": [],
+      "access": [
+        "cli",
+        "library"
+      ],
+      "status": "stable_standard",
+      "auth": "none"
+    },
+    "biome": {
+      "name": "Biome",
+      "available": false,
+      "evidence": [],
+      "access": [
+        "cli"
+      ],
+      "status": "catalog_candidate",
+      "auth": "none"
+    },
+    "ruff": {
+      "name": "Ruff",
+      "available": false,
+      "evidence": [],
+      "access": [
+        "cli"
+      ],
+      "status": "catalog_candidate",
+      "auth": "none"
+    },
+    "cargo_test": {
+      "name": "cargo test",
+      "available": false,
+      "evidence": [],
+      "access": [
+        "cli"
+      ],
+      "status": "stable_standard",
+      "auth": "none"
+    },
+    "go_test": {
+      "name": "go test",
+      "available": false,
+      "evidence": [],
+      "access": [
+        "cli"
+      ],
+      "status": "stable_standard",
+      "auth": "none"
+    },
+    "vitest": {
+      "name": "Vitest",
+      "available": false,
+      "evidence": [],
+      "access": [
+        "cli",
+        "library"
+      ],
+      "status": "catalog_candidate",
+      "auth": "none"
+    },
+    "pytest": {
+      "name": "pytest",
+      "available": false,
+      "evidence": [],
+      "access": [
+        "cli",
+        "library"
+      ],
+      "status": "catalog_candidate",
+      "auth": "none"
+    },
+    "hypothesis": {
+      "name": "Hypothesis",
+      "available": false,
+      "evidence": [],
+      "access": [
+        "library"
+      ],
+      "status": "catalog_candidate",
+      "auth": "none"
+    },
+    "jest": {
+      "name": "Jest",
+      "available": false,
+      "evidence": [],
+      "access": [
+        "cli",
+        "library"
+      ],
+      "status": "catalog_candidate",
+      "auth": "none"
+    }
+  },
+  "note": "CLI detection only. Plugins, MCPs, APIs, services and libraries require their own runtime/auth checks."
+}

@@ -1,5 +1,8 @@
+'use client';
+
 import { Modal } from '@/components/ui/modal';
 import { Button } from '@/components/ui/button';
+import { useLocale } from '@/components/i18n/locale-provider';
 
 type ConfirmDialogProps = {
   open: boolean;
@@ -18,13 +21,18 @@ export function ConfirmDialog({
   open,
   title,
   description,
-  confirmLabel = 'Confirmar',
-  cancelLabel = 'Cancelar',
+  confirmLabel,
+  cancelLabel,
   tone = 'default',
   loading = false,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  const locale = useLocale();
+  const defaultConfirmLabel = locale === 'en' ? 'Confirm' : 'Confirmar';
+  const defaultCancelLabel = locale === 'en' ? 'Cancel' : 'Cancelar';
+  const processingLabel = locale === 'en' ? 'Processing…' : 'Procesando…';
+
   return (
     <Modal
       open={open}
@@ -33,7 +41,7 @@ export function ConfirmDialog({
       footer={
         <>
           <Button variant="secondary" onClick={onCancel} disabled={loading}>
-            {cancelLabel}
+            {cancelLabel ?? defaultCancelLabel}
           </Button>
           <Button
             variant="primary"
@@ -41,7 +49,7 @@ export function ConfirmDialog({
             disabled={loading}
             className={tone === 'danger' ? 'bg-danger hover:bg-danger/90' : undefined}
           >
-            {loading ? 'Procesando…' : confirmLabel}
+            {loading ? processingLabel : (confirmLabel ?? defaultConfirmLabel)}
           </Button>
         </>
       }

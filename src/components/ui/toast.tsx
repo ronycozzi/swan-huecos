@@ -35,7 +35,16 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={show}>
       {children}
-      <div className="pointer-events-none fixed bottom-4 right-4 z-50 flex flex-col gap-2">
+      {/* The live-region attributes belong on this PERSISTENT wrapper, not
+          on the toast nodes themselves. A polite live region that is
+          inserted into the DOM together with its content is the classic
+          case assistive tech misses — the region has to already exist for
+          the insertion to be announced. */}
+      <div
+        aria-live="polite"
+        aria-atomic="true"
+        className="pointer-events-none fixed bottom-4 right-4 z-50 flex flex-col gap-2"
+      >
         <AnimatePresence>
           {toasts.map((toast) => (
             <motion.div

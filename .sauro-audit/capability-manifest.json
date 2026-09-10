@@ -1,0 +1,204 @@
+{
+  "schema_version": "1.0",
+  "task": "Auditor\u00eda CLOSURE de landing Next.js con panel admin, Prisma, autenticaci\u00f3n, reserva, idiomas, SEO, accesibilidad, rendimiento, seguridad y regresiones visuales.",
+  "repository": {
+    "path": "C:\\Users\\Usuario\\Desktop\\LANDIG PAGE\\Estetica",
+    "files": {
+      "package.json": true,
+      "docker-compose.yml": true,
+      "Dockerfile": true,
+      ".github/workflows": true,
+      "prisma": true
+    },
+    "signals": [
+      "node",
+      "docker",
+      "docker",
+      "github-actions",
+      "prisma",
+      "next",
+      "prisma",
+      "prisma",
+      "next",
+      "next",
+      "react",
+      "react",
+      "playwright",
+      "react",
+      "react",
+      "next",
+      "prisma",
+      "vitest"
+    ],
+    "node_packages": [
+      "@next/third-parties",
+      "@playwright/test",
+      "@prisma/adapter-pg",
+      "@prisma/client",
+      "@tailwindcss/postcss",
+      "@types/bcryptjs",
+      "@types/node",
+      "@types/pg",
+      "@types/react",
+      "@types/react-dom",
+      "@vercel/blob",
+      "bcryptjs",
+      "clsx",
+      "date-fns",
+      "date-fns-tz",
+      "dotenv",
+      "eslint",
+      "eslint-config-next",
+      "eslint-config-prettier",
+      "motion",
+      "next",
+      "next-auth",
+      "pg",
+      "prettier",
+      "prisma",
+      "react",
+      "react-dom",
+      "server-only",
+      "tailwind-merge",
+      "tailwindcss",
+      "tsx",
+      "typescript",
+      "vitest"
+    ]
+  },
+  "capabilities": [
+    {
+      "id": "frontend",
+      "domain": "engineering",
+      "score": 2,
+      "matches": [
+        "landing"
+      ],
+      "tool_capabilities": [
+        "frontend_build",
+        "browser_qa"
+      ]
+    },
+    {
+      "id": "containers",
+      "domain": "operations",
+      "score": 2,
+      "matches": [
+        "repo:docker"
+      ],
+      "tool_capabilities": [
+        "containers"
+      ]
+    },
+    {
+      "id": "current_docs",
+      "domain": "core",
+      "score": 1,
+      "matches": [],
+      "tool_capabilities": [
+        "current_docs"
+      ]
+    },
+    {
+      "id": "repository_inventory",
+      "domain": "core",
+      "score": 1,
+      "matches": [],
+      "tool_capabilities": [
+        "repo_search",
+        "repo_inventory"
+      ]
+    },
+    {
+      "id": "architecture",
+      "domain": "engineering",
+      "score": 1,
+      "matches": [],
+      "tool_capabilities": [
+        "architecture_analysis"
+      ]
+    },
+    {
+      "id": "ci_cd",
+      "domain": "operations",
+      "score": 1,
+      "matches": [],
+      "tool_capabilities": [
+        "ci_cd"
+      ]
+    },
+    {
+      "id": "frontend_performance",
+      "domain": "performance",
+      "score": 1,
+      "matches": [
+        "implied-by:frontend"
+      ],
+      "tool_capabilities": [
+        "web_performance"
+      ]
+    },
+    {
+      "id": "product_requirements",
+      "domain": "product",
+      "score": 1,
+      "matches": [],
+      "tool_capabilities": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "accessibility",
+      "domain": "quality",
+      "score": 1,
+      "matches": [
+        "implied-by:frontend"
+      ],
+      "tool_capabilities": [
+        "accessibility_test"
+      ]
+    },
+    {
+      "id": "browser_e2e",
+      "domain": "quality",
+      "score": 1,
+      "matches": [
+        "implied-by:frontend"
+      ],
+      "tool_capabilities": [
+        "browser_qa"
+      ]
+    },
+    {
+      "id": "browser_runtime_debug",
+      "domain": "quality",
+      "score": 1,
+      "matches": [
+        "implied-by:frontend"
+      ],
+      "tool_capabilities": [
+        "browser_debug"
+      ]
+    },
+    {
+      "id": "static_analysis",
+      "domain": "quality",
+      "score": 1,
+      "matches": [],
+      "tool_capabilities": [
+        "static_analysis"
+      ]
+    },
+    {
+      "id": "unit_testing",
+      "domain": "quality",
+      "score": 1,
+      "matches": [],
+      "tool_capabilities": [
+        "unit_test"
+      ]
+    }
+  ],
+  "agent_correction_required": true,
+  "note": "Deterministic bootstrap. Agent must add/remove capabilities when repository/product evidence contradicts keyword routing."
+}

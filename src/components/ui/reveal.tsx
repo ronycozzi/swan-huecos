@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 
 import { usePrefersReducedMotion } from '@/lib/hooks/use-prefers-reduced-motion';
 import { fadeUp } from '@/lib/motion/variants';
+import { cn } from '@/lib/cn';
 
 const tags = {
   div: motion.div,
@@ -46,7 +47,11 @@ export function Reveal({
 
   return (
     <MotionTag
-      className={className}
+      // `reveal`: la marca que usa globals.css para que, SIN JavaScript, esto
+      // no quede invisible para siempre. `whileInView` necesita el observer,
+      // y sin él el estado "hidden" que Motion escribe como style inline en el
+      // primer render no se levanta nunca. Ver @media (scripting: none).
+      className={cn('reveal', className)}
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true, amount }}

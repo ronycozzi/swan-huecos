@@ -146,3 +146,54 @@ sin una segunda librería. GSAP + ScrollTrigger se evalúa recién si la
 línea narrativa (Escena 3) necesita un `path` con recorrido variable
 punto-a-punto que `pathLength` de Motion no pueda expresar razonablemente
 — eso se decide *durante* el prototipo, no antes, tal como pide el brief.
+
+---
+
+## Addendum 2026-08-20 — el hueco del método: qué se VE antes de que algo se mueva
+
+Esta auditoría midió con cuidado qué se mueve, cuándo y con qué easing, y no
+registró en ningún lado que **el HTML que salía del servidor era invisible**.
+
+Motion resuelve `initial` en el primer render y lo escribe como `style`
+inline (`framer-motion/dist/es/motion/utils/use-visual-state.mjs` →
+`render/html/use-props.mjs`). Eso vale también para el label de una variante,
+así que tanto `initial={{opacity:0,...}}` como `initial="hidden"` con
+`variants` salen del servidor con `opacity:0`. Medido sobre el HTML servido:
+**41 elementos**, incluidas las seis palabras del `<h1>`, el subtítulo, la
+fila de CTAs, la imagen del hero y el nombre del negocio en el header. La
+página no se veía hasta que el navegador bajaba, parseaba e hidrataba el
+bundle — en un teléfono con datos móviles entrando desde el link de la bio,
+segundos de pantalla vacía con el HTML y el CSS ya descargados.
+
+`hero-reduced-safe` no lo tapaba: esa regla vive dentro de
+`@media (prefers-reduced-motion: reduce)`, o sea que no aplica para la enorme
+mayoría de las visitantes.
+
+**Qué cambió.** La secuencia de entrada del Hero y del wordmark del header
+pasó a CSS (`.swan-enter` en `globals.css`), con los mismos delays,
+duraciones y easings — `--ease-fluid` y `--ease-soft` ya eran `EASE_FLUID` y
+`EASE_SOFT`, así que no hay un número duplicado. Una animación CSS corre en
+el primer paint, sin esperar JS. `Reveal` sigue con Motion (necesita el
+observer) pero ahora marca `.reveal`, y `@media (scripting: none)` lo
+descubre cuando no hay JavaScript en absoluto.
+
+También se corrigió que el reset de reduced-motion aplastaba
+`animation-duration` y **no** `animation-delay`: con `fill-mode: both` y un
+delay de 940ms, alguien con "reducir movimiento" veía el badge del hero
+invisible casi un segundo.
+
+**La lección de método, que es lo que importa para la próxima:** una
+auditoría de movimiento que sólo mira transiciones no ve el estado inicial
+que esas transiciones dejan pintado en el servidor. La pregunta que faltaba
+es *"si el JavaScript no llega nunca, ¿qué se ve?"*. Ahora la contestan dos
+tests de Playwright (`test.describe('sin JavaScript')` en
+`tests/landing.spec.ts`), uno de los cuales revisa el HTML servido y falla si
+vuelve a aparecer un `opacity:0` inline arriba del pliegue.
+
+**Lo que queda con la misma asimetría, a sabiendas:**
+`usePrefersReducedMotion` devuelve `false` en el servidor —es la única
+respuesta posible— así que todo componente que ramifique sobre ese hook
+prerenderiza la rama animada. Hoy eso sólo afecta a cosas que están debajo
+del pliegue o detrás de una interacción (`reservas-section`, `time-slots`,
+`toast`, `animated-line`), y el reset CSS de reduced-motion las cubre al
+hidratar.

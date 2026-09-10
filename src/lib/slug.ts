@@ -10,7 +10,7 @@ function stripDiacritics(input: string): string {
     .join('');
 }
 
-export function slugify(input: string): string {
+function slugify(input: string): string {
   return stripDiacritics(input.normalize('NFD'))
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')

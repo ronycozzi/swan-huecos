@@ -1,10 +1,13 @@
 // Swan Estética — modelo de datos inicial (ver brief §MODELO DE DATOS INICIAL).
 // Simplificación consciente respecto del brief: "Role" se modela como enum en
 // User en vez de entidad separada — no hay necesidad de roles compuestos hoy.
-// AppointmentHold está modelado pero su ciclo de vida (expiración, job de
-// limpieza) todavía no está implementado — la política vigente es
-// confirmación automática inmediata para slots verdes, tal como indica el
-// brief; el hold de 5 minutos queda como refinamiento posterior.
+// AppointmentHold ya está implementado: hold de 5 minutos creado en
+// actions/hold.ts, consumido dentro de la transacción de createAppointment,
+// y contado como ocupado por el motor de disponibilidad. No hay job de
+// limpieza en background — las filas vencidas se filtran al leer y se
+// borran de forma oportunista en createHold (decisión documentada ahí).
+// La confirmación NO es automática siempre: depende de
+// Service.confirmationMode por servicio (automatic | manual).
 
 generator client {
   provider = "prisma-client"
@@ -41,14 +44,17 @@ enum AppointmentStatus {
 }
 
 model User {
-  id           String    @id @default(cuid())
-  email        String    @unique
-  passwordHash String
-  name         String
-  role         StaffRole @default(staff)
-  active       Boolean   @default(true)
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  id             String    @id @default(cuid())
+  email          String    @unique
+  passwordHash   String
+  name           String
+  role           StaffRole @default(staff)
+  active         Boolean   @default(true)
+  // Copied into each JWT. Incrementing it invalidates every previously
+  // issued session without storing session rows or a token blacklist.
+  sessionVersion Int       @default(0)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 
   auditLogs AuditLog[]
 }
@@ -63,8 +69,8 @@ model Professional {
   active           Boolean  @default(true)
   visibleOnLanding Boolean  @default(true)
   displayOrder     Int      @default(0)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
   services     ProfessionalService[]
   availability ProfessionalAvailability[]
@@ -97,6 +103,7 @@ model Service {
   updatedAt           DateTime         @updatedAt
 
   professionals ProfessionalService[]
+  addOns        ServiceAddOn[]
   appointments  Appointment[]
   holds         AppointmentHold[]
 }
@@ -138,17 +145,21 @@ model ProfessionalAvailability {
 /// Excepción puntual: professionalId null = afecta a todo el negocio (feriado).
 /// isClosed true = día completo cerrado; false + startsAt/endsAt = horario especial.
 model AvailabilityException {
-  id             String    @id @default(cuid())
+  id             String   @id @default(cuid())
   professionalId String?
-  date           DateTime  @db.Date
-  isClosed       Boolean   @default(true)
+  date           DateTime @db.Date
+  isClosed       Boolean  @default(true)
   startsAt       String?
   endsAt         String?
   reason         String?
-  createdAt      DateTime  @default(now())
+  createdAt      DateTime @default(now())
 
   professional Professional? @relation(fields: [professionalId], references: [id], onDelete: Cascade)
 
+  // La unicidad real por (professionalId, date) son DOS índices únicos
+  // parciales a mano en la migración SQL (uno para professionalId NOT NULL,
+  // otro para las excepciones de negocio con professionalId NULL) — un
+  // @@unique acá no cubriría los NULL, que Postgres trata como distintos.
   @@index([professionalId, date])
 }
 
@@ -176,6 +187,18 @@ model Appointment {
   endsAt             DateTime
   status             AppointmentStatus @default(pending)
   confirmationMode   ConfirmationMode  @default(automatic)
+  // Copia denormalizada de Service.mode al momento de crear el turno — el
+  // índice único parcial (ver abajo) necesita distinguir individual/grupal
+  // en la propia fila, y un índice parcial de Postgres no puede hacer JOIN.
+  serviceMode        ServiceMode       @default(individual)
+  /// Comercial snapshot: a later catalog edit must not rewrite what the
+  /// client selected or what the salon quoted for an already-created turno.
+  /// Nullable intentionally: historical rows predate this information and
+  /// must not be backfilled from today's catalog as if it were historical.
+  serviceNameSnapshot            String?
+  servicePriceSnapshot           Decimal?          @db.Decimal(10, 2)
+  servicePriceVisibleSnapshot    Boolean?
+  serviceDurationMinutesSnapshot Int?
   notes              String?
   source             String            @default("web")
   createdAt          DateTime          @default(now())
@@ -183,21 +206,89 @@ model Appointment {
   cancelledAt        DateTime?
   cancellationReason String?
 
-  client       Client       @relation(fields: [clientId], references: [id])
-  service      Service      @relation(fields: [serviceId], references: [id])
-  professional Professional @relation(fields: [professionalId], references: [id])
+  client       Client             @relation(fields: [clientId], references: [id])
+  service      Service            @relation(fields: [serviceId], references: [id])
+  professional Professional       @relation(fields: [professionalId], references: [id])
+  addOns       AppointmentAddOn[]
 
   // La protección real contra doble reserva es un índice único PARCIAL
-  // (solo status pending/confirmed) agregado a mano en la migración SQL,
-  // porque Prisma no soporta índices únicos condicionales en el schema.
+  // (solo status pending/confirmed Y serviceMode individual) agregado a
+  // mano en la migración SQL, porque Prisma no soporta índices únicos
+  // condicionales en el schema. Los turnos grupales quedan fuera del
+  // índice a propósito: admiten hasta `capacity` filas activas por slot,
+  // y su sobre-reserva la previene la transacción Serializable de
+  // createAppointment (el conteo booked < capacity se re-chequea adentro).
   @@index([professionalId, startsAt])
   @@index([serviceId, startsAt])
   @@index([startsAt])
+  // El dashboard admin cuenta turnos del día por estas dos columnas en cada
+  // carga — sin índice, es un seq scan de toda la tabla a medida que crece.
+  @@index([createdAt])
+  @@index([cancelledAt])
+  // La query "turno en curso" del dashboard filtra por status activo +
+  // startsAt <= ahora. Con status como columna líder, el planner solo
+  // recorre los turnos activos (una fracción decreciente de la tabla a
+  // medida que los viejos pasan a completed/cancelled/no_show) en vez de
+  // caminar todo el índice de startsAt desde el turno más antiguo.
+  @@index([status, startsAt])
 }
 
-/// Retención breve durante el último paso de reserva. Modelada para el
-/// diseño de datos; la lógica de expiración/limpieza no está implementada
-/// todavía (ver nota de cabecera).
+/// Adicional configurable desde el panel. No se publica por sí mismo: cada
+/// servicio decide cuáles puede ofrecer durante el presupuesto.
+model AddOn {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  name            String
+  description     String?
+  price           Decimal  @db.Decimal(10, 2)
+  /// Minutos que este adicional le suma al turno. Sin esto, la clienta podia
+  /// sumar tres adicionales y el turno se agendaba con la duracion del
+  /// servicio pelado: la profesional quedaba libre a una hora en la que
+  /// seguia atendiendo, y el turno siguiente se superponia.
+  durationMinutes Int      @default(0)
+  active          Boolean  @default(true)
+  displayOrder    Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  services     ServiceAddOn[]
+  appointments AppointmentAddOn[]
+}
+
+model ServiceAddOn {
+  serviceId String
+  addOnId   String
+
+  service Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  addOn   AddOn   @relation(fields: [addOnId], references: [id], onDelete: Cascade)
+
+  @@id([serviceId, addOnId])
+  @@index([addOnId])
+}
+
+/// Snapshot comercial de cada adicional reservado. Conserva el dato real de
+/// la operación aunque el catálogo se renombre, cambie de valor o se archive.
+model AppointmentAddOn {
+  id              String   @id @default(cuid())
+  appointmentId   String
+  addOnId         String?
+  name            String
+  price           Decimal  @db.Decimal(10, 2)
+  /// Congelado junto al precio: si manana el adicional cambia de duracion,
+  /// el turno ya agendado tiene que seguir midiendo lo que midio al reservar.
+  durationMinutes Int      @default(0)
+  createdAt       DateTime @default(now())
+
+  appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  addOn       AddOn?      @relation(fields: [addOnId], references: [id], onDelete: SetNull)
+
+  @@index([appointmentId])
+  @@index([addOnId])
+}
+
+/// Retención breve durante el último paso de reserva. La expiración se
+/// aplica al leer (engine.ts filtra por expiresAt) y la limpieza es
+/// oportunista dentro de createHold; no hay job en background.
 model AppointmentHold {
   id             String   @id @default(cuid())
   serviceId      String
@@ -225,14 +316,23 @@ model Location {
 }
 
 model Notification {
-  id        String    @id @default(cuid())
-  channel   String
-  to        String
-  template  String
-  payload   Json
-  status    String    @default("pending")
-  createdAt DateTime  @default(now())
-  sentAt    DateTime?
+  id          String    @id @default(cuid())
+  channel     String
+  to          String
+  template    String
+  payload     Json
+  status      String    @default("pending")
+  createdAt   DateTime  @default(now())
+  sentAt      DateTime?
+  attemptedAt DateTime?
+  lastError   String?
+
+  @@index([status, attemptedAt])
+  // El despachador y el badge del panel filtran por channel ADEMAS de status,
+  // y ese filtro no estaba indexado: la consulta entraba por status='pending'
+  // y recorria todas las filas de WhatsApp acumuladas (una por reserva, sin
+  // proveedor que las despache) antes de descartarlas por channel.
+  @@index([channel, status, createdAt])
 }
 
 model AuditLog {
@@ -267,4 +367,16 @@ model SystemSetting {
   id    String @id @default(cuid())
   key   String @unique
   value String
+}
+
+/// Shared rate-limit state. PostgreSQL, rather than process memory, keeps
+/// the limit effective across Vercel instances and serverless cold starts.
+model RateLimitBucket {
+  keyHash   String   @id @db.VarChar(64)
+  namespace String   @db.VarChar(64)
+  count     Int
+  resetAt   DateTime
+  updatedAt DateTime @updatedAt
+
+  @@index([namespace, resetAt])
 }

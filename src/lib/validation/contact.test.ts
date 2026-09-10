@@ -14,6 +14,12 @@ describe('isValidPhone', () => {
     expect(isValidPhone('123')).toBe(false); // too short
     expect(isValidPhone('call me maybe 8675309')).toBe(false);
   });
+
+  it('rejects digit-free symbol strings that otherwise fit the character class', () => {
+    expect(isValidPhone('+++++++')).toBe(false);
+    expect(isValidPhone('------')).toBe(false);
+    expect(isValidPhone('(   )  ')).toBe(false);
+  });
 });
 
 describe('isValidEmail', () => {
@@ -25,6 +31,11 @@ describe('isValidEmail', () => {
     expect(isValidEmail('not-an-email')).toBe(false);
     expect(isValidEmail('missing-domain@')).toBe(false);
     expect(isValidEmail('@missing-local.com')).toBe(false);
+  });
+
+  it('rejects consecutive dots', () => {
+    expect(isValidEmail('test@sub..com')).toBe(false);
+    expect(isValidEmail('te..st@example.com')).toBe(false);
   });
 });
 

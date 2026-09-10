@@ -1,5 +1,6 @@
 import { db } from '@/lib/db';
 import type { AppointmentStatus } from '@/generated/prisma/client';
+import { requireAdmin } from '@/lib/auth/require-admin';
 
 export type CalendarFilters = {
   professionalId?: string;
@@ -12,6 +13,7 @@ export async function getCalendarAppointments(
   end: Date,
   filters: CalendarFilters = {},
 ) {
+  await requireAdmin();
   return db.appointment.findMany({
     where: {
       startsAt: { gte: start, lte: end },
@@ -19,14 +21,17 @@ export async function getCalendarAppointments(
       ...(filters.serviceId ? { serviceId: filters.serviceId } : {}),
       ...(filters.status ? { status: filters.status } : {}),
     },
-    include: { service: true, professional: true, client: true },
+    // `addOns` incluido: sin ellos, Calendario > Día mostraba "14:00 ·
+    // Manicura" para un turno que con dos adicionales dura noventa minutos,
+    // y la dueña planificaba sobre la duración del servicio pelado. Reservas
+    // ya los traía; ésta, que es la pantalla con la que se corre la jornada,
+    // no.
+    include: {
+      service: true,
+      professional: true,
+      client: true,
+      addOns: { orderBy: { createdAt: 'asc' } },
+    },
     orderBy: { startsAt: 'asc' },
-  });
-}
-
-export async function getAppointmentWithRelations(id: string) {
-  return db.appointment.findUnique({
-    where: { id },
-    include: { service: true, professional: true, client: true },
   });
 }

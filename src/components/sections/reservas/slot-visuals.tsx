@@ -1,4 +1,5 @@
 import { StatusIcon, toneClasses, type SemanticTone } from '@/components/ui/status-indicator';
+import type { PublicLocale } from '@/lib/public-i18n';
 
 export type VisualSlotState = 'available' | 'pending' | 'busy' | 'closed';
 
@@ -10,18 +11,30 @@ export const slotTone: Record<VisualSlotState, SemanticTone> = {
   closed: 'neutral',
 };
 
-export const slotLabels: Record<VisualSlotState, string> = {
-  available: 'Disponible',
-  pending: 'Pendiente',
-  busy: 'Ocupado',
-  closed: 'No laborable',
+export const slotLabels: Record<VisualSlotState, Record<PublicLocale, string>> = {
+  available: { es: 'Disponible', en: 'Available' },
+  pending: { es: 'Pendiente', en: 'Pending' },
+  busy: { es: 'Ocupado', en: 'Booked' },
+  closed: { es: 'No laborable', en: 'Unavailable' },
 };
 
-export const slotDescriptions: Record<VisualSlotState, string> = {
-  available: 'El horario está abierto y puede reservarse.',
-  pending: 'Hay una reserva en proceso o retenida temporalmente en este horario.',
-  busy: 'El horario ya fue reservado o está fuera de disponibilidad.',
-  closed: 'La profesional no trabaja o la estética está cerrada.',
+export const slotDescriptions: Record<VisualSlotState, Record<PublicLocale, string>> = {
+  available: {
+    es: 'El horario está abierto y puede reservarse.',
+    en: 'This time is open and can be booked.',
+  },
+  pending: {
+    es: 'Hay una reserva en proceso o retenida temporalmente en este horario.',
+    en: 'A booking is in progress or this time is temporarily held.',
+  },
+  busy: {
+    es: 'El horario ya fue reservado o está fuera de disponibilidad.',
+    en: 'This time is already booked or outside availability.',
+  },
+  closed: {
+    es: 'La profesional no trabaja o la estética está cerrada.',
+    en: 'The professional is not working or the studio is closed.',
+  },
 };
 
 export const slotColors: Record<VisualSlotState, string> = {

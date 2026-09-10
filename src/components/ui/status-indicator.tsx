@@ -1,14 +1,15 @@
 import type { ReactNode } from 'react';
 
-import { cn } from '@/lib/cn';
-
 export type SemanticTone = 'success' | 'warning' | 'danger' | 'neutral';
 
 /**
  * One tone vocabulary for the whole app — booking slot states, appointment
  * status, form validation and toasts all resolve to one of these four, then
  * pick their own label text. Never depend on color alone: every consumer
- * pairs this with text, and StatusIndicator/Badge always render an icon too.
+ * pairs this with text. Badge renders an icon by DEFAULT (`icon = true`)
+ * but callers can opt out — next-appointment-card.tsx does, because its
+ * label already says everything. Colour is never the only signal either
+ * way, but don't read the icon as guaranteed.
  */
 export const toneClasses: Record<SemanticTone, string> = {
   success: 'text-success bg-success-surface border-success/30',
@@ -47,36 +48,5 @@ export function StatusIcon({ tone, className }: { tone: SemanticTone; className?
     >
       {tonePaths[tone]}
     </svg>
-  );
-}
-
-type StatusIndicatorProps = {
-  tone: SemanticTone;
-  label: string;
-  description?: string;
-  className?: string;
-};
-
-/** Icon + label (+ optional description) — for legends and detail rows. */
-export function StatusIndicator({ tone, label, description, className }: StatusIndicatorProps) {
-  return (
-    <div className={cn('flex items-start gap-3', className)}>
-      <span
-        role="img"
-        aria-label={label}
-        className={cn(
-          'flex h-8 w-8 shrink-0 items-center justify-center border',
-          toneClasses[tone],
-        )}
-      >
-        <StatusIcon tone={tone} />
-      </span>
-      <div>
-        <p className="font-body text-sm font-semibold text-text-primary">{label}</p>
-        {description ? (
-          <p className="mt-0.5 text-sm leading-snug text-text-secondary">{description}</p>
-        ) : null}
-      </div>
-    </div>
   );
 }

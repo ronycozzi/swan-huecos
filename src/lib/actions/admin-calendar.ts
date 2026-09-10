@@ -3,10 +3,9 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 
-import { db } from '@/lib/db';
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { logAudit } from '@/lib/audit';
-import { createAppointment } from '@/lib/actions/booking';
+import { createAppointment, rescheduleAppointmentAtomic } from '@/lib/actions/booking';
 
 function refresh() {
   revalidatePath('/admin/calendario');
@@ -37,13 +36,17 @@ export async function createManualAppointment(
   const result = await createAppointment({
     serviceId,
     professionalId: professionalIdRaw || null,
-    isoDate: `${isoDate}T00:00:00`,
+    isoDate,
     time,
     firstName,
     lastName,
     phone,
     email: email || undefined,
     notes: notes || undefined,
+    // A manual entry is not proof that the client accepted the public web
+    // privacy policy. `createAppointment` deliberately keeps consentAt
+    // untouched for this authenticated source.
+    consent: false,
     source: 'admin',
   });
 
@@ -53,7 +56,7 @@ export async function createManualAppointment(
       : 'No se pudo crear el turno. Revisá los datos.';
   }
 
-  await logAudit(user.id, 'appointment.created_manual', 'Appointment', undefined, {
+  await logAudit(user.id, 'appointment.created_manual', 'Appointment', result.id, {
     publicCode: result.publicCode,
     serviceId,
   });
@@ -68,50 +71,27 @@ export async function rescheduleAppointment(
 ): Promise<string | undefined> {
   const user = await requireAdmin();
 
-  const existing = await db.appointment.findUnique({
-    where: { id: appointmentId },
-    include: { client: true },
-  });
-  if (!existing) return 'No encontramos ese turno.';
-
   const isoDate = String(formData.get('date') ?? '');
   const time = String(formData.get('time') ?? '');
   const professionalIdRaw = String(formData.get('professionalId') ?? '');
   if (!isoDate || !time) return 'Elegí fecha y hora.';
 
-  const result = await createAppointment({
-    serviceId: existing.serviceId,
+  const result = await rescheduleAppointmentAtomic({
+    appointmentId,
     professionalId: professionalIdRaw || null,
-    isoDate: `${isoDate}T00:00:00`,
+    isoDate,
     time,
-    firstName: existing.client.firstName,
-    lastName: existing.client.lastName,
-    phone: existing.client.phone,
-    email: existing.client.email ?? undefined,
-    notes: existing.notes ?? undefined,
-    source: 'admin',
   });
 
   if (!result.ok) {
+    if (result.reason === 'not_found') return 'No encontramos ese turno.';
+    if (result.reason === 'not_active') {
+      return 'Este turno ya no está activo (fue cancelado o completado) y no se puede reprogramar.';
+    }
     return result.reason === 'conflict'
       ? 'Ese horario ya está ocupado. Elegí otro.'
       : 'No se pudo reprogramar el turno.';
   }
-
-  // El nuevo turno ya está creado y confirmado en este punto — si el proceso
-  // fallara antes de esta segunda escritura, quedarían dos turnos activos en
-  // vez de uno reprogramado. Riesgo aceptado y documentado, no oculto: no es
-  // una transacción atómica única porque createAppointment ya abre su propia
-  // transacción Serializable y anidar una segunda contra el turno viejo
-  // agregaría complejidad desproporcionada para este caso de uso interno.
-  await db.appointment.update({
-    where: { id: appointmentId },
-    data: {
-      status: 'cancelled_by_staff',
-      cancelledAt: new Date(),
-      cancellationReason: `Reprogramado a ${isoDate} ${time} (nuevo código ${result.publicCode})`,
-    },
-  });
 
   await logAudit(user.id, 'appointment.rescheduled', 'Appointment', appointmentId, {
     newPublicCode: result.publicCode,

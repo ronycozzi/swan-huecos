@@ -16,7 +16,7 @@ export function Card({ children, as: Tag = 'div', className, hoverLift = false }
     <Tag
       className={cn(
         'border border-border bg-surface transition-[transform,box-shadow,border-color] duration-300 ease-[var(--ease-fluid)]',
-        hoverLift && 'hover:-translate-y-1 hover:shadow-[0_18px_40px_-28px_rgba(37,37,35,0.35)]',
+        hoverLift && 'hover:-translate-y-1 hover:shadow-[var(--shadow-elevated)]',
         className,
       )}
     >

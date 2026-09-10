@@ -6,8 +6,18 @@
  * negocio reales (dirección, teléfono, redes) hasta recibir la información.
  */
 export const siteContent = {
+  /**
+   * Lo único que hay que cambiar para poner el sitio a nombre de otra
+   * estética. Todo lo demás —el <title>, la pestaña del panel, la imagen que
+   * se comparte, los datos estructurados de Google, el mensaje de WhatsApp
+   * que le llega a la clienta— lee de acá. Estaba escrito a mano en 17
+   * lugares, así que renombrar significaba encontrarlos todos y era cuestión
+   * de tiempo olvidarse de uno.
+   */
   brand: {
     name: 'Swan Estética',
+    /** La mitad derecha del <title>: "<marca> | <tagline>". */
+    tagline: 'Tratamientos, Pilates y belleza',
   },
   nav: [
     { label: 'Servicios', href: '#servicios' },
@@ -15,33 +25,32 @@ export const siteContent = {
     { label: 'Reservas', href: '#reservas' },
   ],
   hero: {
-    title: 'Bienestar que se siente. Belleza que se refleja.',
+    title: 'Un espacio. Muchas formas de cuidarte.',
     subtitle:
-      'Tratamientos faciales y corporales, pilates, uñas y pestañas en un espacio creado para cuidarte.',
-    ctaPrimary: 'Reservar turno',
-    ctaSecondary: 'Descubrir servicios',
+      'Tratamientos faciales y corporales, Pilates, uñas, pestañas y depilación definitiva con turnos online.',
+    ctaPrimary: 'Elegir turno',
+    ctaSecondary: 'Ver servicios',
   },
   nosotros: {
     eyebrow: 'Nosotros',
-    title: 'Un espacio pensado para el cuidado, no para el apuro.',
+    title: 'Cuidado integral, con tiempo para vos.',
     paragraphs: [
-      'Swan Estética nace como un espacio de atención personalizada, donde cada tratamiento se piensa según la persona que lo recibe.',
-      'Trabajamos con productos profesionales y protocolos claros, en un ambiente cuidado para que el tiempo que pasás acá sea, en sí mismo, parte del bienestar.',
+      'Reunimos estética, movimiento y belleza para que encuentres distintas formas de cuidarte en un mismo lugar.',
+      'Elegí el servicio, la profesional y el horario que mejor se adapten a vos. Antes de confirmar, vas a poder ver la duración orientativa y la disponibilidad real de cada propuesta.',
     ],
   },
   profesionales: {
     eyebrow: 'Profesionales',
-    title: 'Elegí con quién reservar — o dejá que nosotros lo resolvamos.',
+    title: 'Conocé nuestro equipo.',
     description:
-      'Cada servicio puede reservarse con una profesional específica o con "cualquier profesional disponible".',
+      'Podés elegir una profesional habilitada para el servicio o reservar con cualquier profesional disponible.',
   },
   footer: {
     whatsapp: '[Completar: número de WhatsApp]',
     instagram: '[Completar: @usuario de Instagram]',
     address: '[Completar: dirección]',
     hours: '[Completar: horarios de atención]',
-    legalNote:
-      'Política de privacidad y términos de reserva — [Completar antes de publicar].',
+    legalNote: 'Política de privacidad y términos de reserva — [Completar antes de publicar].',
   },
 } as const;
 

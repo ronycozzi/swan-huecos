@@ -5,10 +5,13 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: swan
-      POSTGRES_PASSWORD: swan_dev_password
+      POSTGRES_PASSWORD: '${SWAN_POSTGRES_PASSWORD:?Set SWAN_POSTGRES_PASSWORD in the ignored .env file}'
       POSTGRES_DB: swan_estetica
     ports:
-      - '5434:5432'
+      # Keep Swan isolated from other local Postgres projects. The previous
+      # fixed 5434 mapping collided with an unrelated database on this host,
+      # so tests could silently connect to the wrong service.
+      - '127.0.0.1:${SWAN_POSTGRES_PORT:-5435}:5432'
     volumes:
       - swan_estetica_pgdata:/var/lib/postgresql/data
     healthcheck:

@@ -17,13 +17,16 @@
 :root {
   /* Superficies */
   --bg-primary: #e8e7e3;
-  --bg-secondary: #dcdad5;
+  --bg-secondary: #d2cec5;
   --surface: rgba(255, 255, 255, 0.42);
   --surface-solid: #f1f0ec;
 
   /* Texto */
   --text-primary: #252523;
-  --text-secondary: #696762;
+  /* Oscurecido de #696762 a #55534c (auditoría de accesibilidad, fase 2):
+     contra --bg-secondary daba ~3.6:1, bajo el mínimo WCAG AA de 4.5:1 para
+     texto de cuerpo. */
+  --text-secondary: #55534c;
 
   /* Bordes */
   --border: rgba(61, 58, 52, 0.14);
@@ -33,15 +36,37 @@
   --accent-champagne: #a78e70;
   --accent-champagne-soft: rgba(167, 142, 112, 0.14);
   --accent-dark: #5c5145;
+  /* One step darker than --accent-dark — the primary button's own hover
+     state, kept as a named token instead of a hand-typed hex so it stays
+     traceable to the palette instead of silently drifting from it. */
+  --accent-dark-hover: #4a4038;
 
-  /* Estados del calendario — nunca depender solo del color, siempre + ícono + texto */
-  --state-available: #3f6b4d;
+  /* Segundo acento — un vino/ciruela apagado. Regla real (no "una sección
+     a la vez"): se usa para UN solo detalle puntual por componente —
+     la línea narrativa, el eyebrow + especialidad de Profesionales, el
+     precio en ServiceCard, el punto de "hoy" del calendario de reservas,
+     el ambiente del Hero/Footer — nunca más de un acento vino a la vez
+     dentro del mismo elemento, y nunca como color de estado/disponibilidad
+     (available/pending/busy siguen siendo solo los --state-*). */
+  --accent-wine: #6d3346;
+  --accent-wine-soft: rgba(109, 51, 70, 0.13);
+
+  /* Estados del calendario — nunca depender solo del color, siempre + ícono + texto.
+     Los tres tonos de texto se oscurecieron en la auditoría de accesibilidad
+     (fase 2) para pasar el mínimo WCAG AA de 4.5:1 sobre su propio surface;
+     el surface (el tinte de fondo, más claro) queda igual. */
+  --state-available: #2f513a;
   --state-available-surface: rgba(63, 107, 77, 0.12);
-  --state-pending: #a8631f;
+  --state-pending: #7d4715;
   --state-pending-surface: rgba(168, 99, 31, 0.13);
-  --state-busy: #954139;
+  --state-busy: #7d372f;
   --state-busy-surface: rgba(149, 65, 57, 0.12);
-  --state-closed: #7a776f;
+  /* Oscurecido al mismo criterio que los tres tonos de texto de arriba: el
+     #7a776f original quedaba en 3.43:1 sobre surface y 2.36:1 sobre
+     champagne-soft, y como --semantic-neutral lo aliasea, ese fallo se
+     propagaba a cada Badge neutral (turnos cancelados/expirados y la
+     etiqueta "Próximo turno" del dashboard, que es texto de 11px). */
+  --state-closed: #5f5c55;
   --state-closed-surface: rgba(122, 119, 111, 0.12);
 
   /* Semántico — mismo color físico que los estados de calendario, nombrado
@@ -105,6 +130,9 @@
   --color-champagne: var(--accent-champagne);
   --color-champagne-soft: var(--accent-champagne-soft);
   --color-champagne-dark: var(--accent-dark);
+  --color-champagne-dark-hover: var(--accent-dark-hover);
+  --color-wine: var(--accent-wine);
+  --color-wine-soft: var(--accent-wine-soft);
 
   --color-state-available: var(--state-available);
   --color-state-available-surface: var(--state-available-surface);
@@ -144,11 +172,87 @@ body {
 }
 
 /* Respeta la preferencia del sistema: desactiva movimiento no esencial */
+/* --------------------------------------------------------------------------
+   Entrada por CSS, no por JavaScript.
+
+   Motion resuelve `initial` en el PRIMER render y lo escribe como style
+   inline, así que el HTML que sale del servidor traía `opacity:0` en cada
+   palabra del h1, el subtítulo, los botones y la imagen del hero. Medido: 41
+   elementos servidos invisibles. El contenido estaba ahí desde el primer
+   byte y lo tapábamos nosotros hasta que el navegador bajara, parseara e
+   hidratara varios cientos de KB de JS — en un teléfono con datos móviles
+   entrando desde el link de la bio, segundos de pantalla vacía.
+
+   Una animación CSS corre en el primer paint, sin esperar nada. La
+   coreografía es la misma al milisegundo: los delays, las duraciones y los
+   easings se copian de los valores que tenía Motion, y `--ease-fluid` /
+   `--ease-soft` de acá arriba ya son EASE_FLUID y EASE_SOFT, así que no hay
+   un solo número duplicado.
+
+   `both` da fill hacia atrás: durante el delay el elemento sigue invisible,
+   exactamente como antes.
+   -------------------------------------------------------------------------- */
+@keyframes swan-enter {
+  from {
+    opacity: 0;
+    transform: translate(var(--enter-x, 0), var(--enter-y, 0));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.swan-enter {
+  animation: swan-enter var(--enter-duration, 800ms) var(--enter-ease, var(--ease-fluid))
+    var(--enter-delay, 0ms) both;
+}
+
+/* Con `fill-mode: both`, una animación que nunca arranca deja el elemento en
+   opacity 0 para siempre. Imprimir es el caso donde eso puede pasar. */
+@media print {
+  .swan-enter {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Sin JavaScript, `Reveal` no dispara nunca: su `whileInView` necesita el
+   observer. El contenido de abajo del pliegue quedaría invisible para
+   siempre. `> *` y no `*`: los hijos directos son wrappers de layout, pero
+   `.reveal *` con `transform: none` mataría el chevron que rota y el scale
+   del hover dentro de las tarjetas de servicio. */
+@media (scripting: none) {
+  .reveal,
+  .reveal > * {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  /* Motion reads the media query after hydration, while its SSR snapshot is
+     deliberately stable. If an entrance animation has already started by
+     then, changing its duration does not reliably cancel the in-flight
+     inline transform. This CSS safety net wins over those inline styles and
+     guarantees the hero's essential copy is immediately visible. */
+  .hero-reduced-safe,
+  .swan-enter {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    /* El reset aplastaba la duración y NO el delay. Con `both` y un delay de
+       940ms, alguien con "reducir movimiento" veía el badge del hero
+       invisible casi un segundo — más movimiento percibido, no menos. */
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;

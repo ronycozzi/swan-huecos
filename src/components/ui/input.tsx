@@ -25,7 +25,7 @@ export function Input({
   const inputId = id ?? generatedId;
 
   return (
-    <FieldShell label={label} htmlFor={inputId} required={required} error={error} hint={hint}>
+    <FieldShell label={label} htmlFor={inputId} required={required} error={error} hint={hint} className={className}>
       {(describedBy) => (
         <input
           id={inputId}
@@ -33,11 +33,11 @@ export function Input({
           aria-invalid={Boolean(error)}
           aria-describedby={describedBy}
           className={cn(
-            'w-full border bg-transparent px-3.5 font-body text-text-primary outline-none transition-colors duration-200',
+            'w-full border bg-transparent px-3.5 font-body text-text-primary transition-colors duration-200',
+            'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-dark',
             controlHeightClass[size],
             controlTextClass[size],
             error ? 'border-danger' : 'border-border focus:border-champagne-dark',
-            className,
           )}
           {...props}
         />

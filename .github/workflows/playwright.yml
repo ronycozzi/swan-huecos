@@ -1,0 +1,68 @@
+name: Playwright Tests
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+jobs:
+  test:
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: swan
+          POSTGRES_PASSWORD: swan_test_password
+          POSTGRES_DB: swan_estetica
+        ports:
+          - 5434:5432
+        options: >-
+          --health-cmd "pg_isready -U swan -d swan_estetica"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://swan:swan_test_password@localhost:5434/swan_estetica
+      AUTH_SECRET: ci-only-secret-replaced-by-production
+      AUTH_URL: http://localhost:3100
+      NEXT_PUBLIC_SITE_URL: http://localhost:3100
+      ALLOW_LOCALHOST_SITE_URL: 'true'
+    steps:
+      # Pinning full SHAs prevents a mutable tag from changing the CI supply chain.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: lts/*
+      - name: Install dependencies
+        run: npm ci
+      # El seed entrega el equipo con nombres placeholder, como una instalación
+      # recién entregada, y el catálogo descarta a propósito todo servicio cuyo
+      # equipo sea placeholder. Sobre esa base el sitio público no publica nada
+      # y la suite se queda sin media pantalla. `db:seed:e2e` le pone nombre al
+      # equipo de ejemplo; sólo toca filas que sigan siendo placeholder.
+      - name: Prepare database
+        run: |
+          npx prisma migrate deploy
+          npm run db:seed
+          npm run db:seed:e2e
+      # `tsc` necesita los tipos que Next genera para cada ruta —PageProps,
+      # LayoutProps—. Se corría antes del build, cuando esos tipos todavía no
+      # existían, y la verificación moría con "Cannot find name 'PageProps'".
+      # `npm run typecheck` los genera primero.
+      - name: Static and integration checks
+        run: |
+          npm run lint
+          npm run typecheck
+          npm test
+          npm run build
+      - name: Install Playwright Browsers
+        run: npx playwright install --with-deps chromium
+      - name: Run Playwright tests
+        run: npx playwright test
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 30

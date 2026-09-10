@@ -3,6 +3,8 @@
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 
 import { Select } from '@/components/ui/select';
+import { useLocale } from '@/components/i18n/locale-provider';
+import { getAdminMessages } from '@/lib/i18n/admin-messages';
 
 type ProfessionalScheduleSelectorProps = {
   professionals: { id: string; name: string }[];
@@ -16,10 +18,11 @@ export function ProfessionalScheduleSelector({
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const { text: t } = getAdminMessages(useLocale());
 
   return (
     <Select
-      label="Profesional"
+      label={t('Profesional', 'Professional')}
       value={selectedId}
       onChange={(e) => {
         const params = new URLSearchParams(searchParams.toString());

@@ -9,6 +9,7 @@ import {
   rangesOverlap,
   isPastDay,
 } from './time';
+import { businessDateFromIsoDate, businessIsoDate, businessMinutes } from '@/lib/business-time';
 
 describe('timeToMinutes / minutesToTime', () => {
   it('round-trips HH:mm through minutes', () => {
@@ -26,24 +27,20 @@ describe('startOfDay / endOfDay', () => {
     const date = new Date(2026, 5, 15, 14, 32, 10, 500);
     const start = startOfDay(date);
     const end = endOfDay(date);
-    expect([start.getHours(), start.getMinutes(), start.getSeconds(), start.getMilliseconds()]).toEqual([
-      0, 0, 0, 0,
-    ]);
-    expect([end.getHours(), end.getMinutes(), end.getSeconds(), end.getMilliseconds()]).toEqual([
-      23, 59, 59, 999,
-    ]);
-    expect(start.getDate()).toBe(15);
-    expect(end.getDate()).toBe(15);
+    expect(businessMinutes(start)).toBe(0);
+    expect(businessMinutes(end)).toBe(23 * 60 + 59);
+    expect(businessIsoDate(start)).toBe('2026-06-15');
+    expect(businessIsoDate(end)).toBe('2026-06-15');
+    expect(end.getTime() - start.getTime()).toBe(24 * 60 * 60_000 - 1);
   });
 });
 
 describe('dateAtMinutes', () => {
   it('builds a date at the given day and minute offset', () => {
-    const day = new Date(2026, 5, 15);
+    const day = businessDateFromIsoDate('2026-06-15');
     const result = dateAtMinutes(day, 570);
-    expect(result.getHours()).toBe(9);
-    expect(result.getMinutes()).toBe(30);
-    expect(result.getDate()).toBe(15);
+    expect(businessMinutes(result)).toBe(570);
+    expect(businessIsoDate(result)).toBe('2026-06-15');
   });
 });
 

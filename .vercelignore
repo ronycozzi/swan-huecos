@@ -1,0 +1,12 @@
+# Local configuration and secrets must never enter a deployment bundle.
+.env
+.env.*
+.vercel
+
+# Local QA artifacts are not needed by the production build.
+coverage
+test-results
+playwright-report
+blob-report
+playwright/.cache
+playwright/.auth

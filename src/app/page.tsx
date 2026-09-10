@@ -1,56 +1,32 @@
-import { Header } from '@/components/sections/header';
-import { Hero } from '@/components/sections/hero';
-import { ServicesSection } from '@/components/sections/services/services-section';
-import { Nosotros } from '@/components/sections/nosotros';
-import { Profesionales } from '@/components/sections/profesionales';
-import { ReservasSection } from '@/components/sections/reservas/reservas-section';
-import { Footer } from '@/components/sections/footer';
-import { SectionDivider } from '@/components/ui/section-divider';
-import { StructuredData } from '@/components/structured-data';
-import {
-  getActiveServices,
-  getProfessionals,
-  getClosedWeekdays,
-  getOpenBusinessHours,
-} from '@/lib/queries/catalog';
-import { getSiteContent } from '@/lib/queries/site-content';
+import { PublicHome } from '@/components/public/public-home';
 
-// Servicios/profesionales/contenido se editan desde /admin — no se puede
-// cachear esta página como estática o los cambios no se verían sin rebuild.
-export const dynamic = 'force-dynamic';
+/**
+ * Prerenderizada, no dinámica.
+ *
+ * Era `force-dynamic` con el argumento de que si no, las ediciones del panel
+ * no se verían sin rebuild. Ese razonamiento tenía un agujero: las doce
+ * llamadas a `revalidatePath('/')` que ya existen en admin-services,
+ * admin-professionals, admin-schedule, admin-add-ons y site-content invalidan
+ * la entrada prerenderizada de esta ruta — sólo que sobre una ruta
+ * force-dynamic no hacen absolutamente nada. O sea que la plomería de
+ * invalidación estaba escrita y muerta, y a cambio cada visita pagaba 12
+ * consultas a Postgres (medidas) más, en arranque en frío, el boot del
+ * runtime y el handshake de conexión antes del primer byte.
+ *
+ * Con esto, quien sólo mira la landing —la mayoría del tráfico, que entra
+ * desde el link de la bio— no invoca la función en absoluto. Quien reserva
+ * paga el arranque en frío igual, pero después del primer toque y no antes
+ * de ver la página.
+ *
+ * `revalidate` NO es una cota de cuán vieja puede ser la página servida:
+ * Next sirve la versión vieja y regenera atrás (stale-while-revalidate), así
+ * que la visitante que dispara la regeneración todavía ve la anterior. Está
+ * para el único camino que nadie invalida: editar la base por afuera del
+ * panel (seed, psql, un script). Las ediciones del panel se ven en la visita
+ * siguiente, no dentro de una hora.
+ */
+export const revalidate = 3600;
 
-export default async function Home() {
-  const [services, professionals, closedWeekdays, content, businessHours] = await Promise.all([
-    getActiveServices(),
-    getProfessionals(),
-    getClosedWeekdays(),
-    getSiteContent(),
-    getOpenBusinessHours(),
-  ]);
-
-  return (
-    <>
-      <StructuredData footer={content.footer} businessHours={businessHours} />
-      <Header ctaPrimary={content.hero.ctaPrimary} />
-      <main>
-        <Hero content={content.hero} />
-        {/* No SectionDivider here — ServicesSection mounts its own scroll-linked
-            AnimatedLine for this seam (see docs/motion/MOTION-AUDIT.md). */}
-        <ServicesSection services={services} professionals={professionals} />
-        <SectionDivider flip />
-        <Nosotros content={content.nosotros} />
-        <SectionDivider />
-        <Profesionales professionals={professionals} content={content.profesionales} />
-        {/* No SectionDivider here — ReservasSection mounts its own scroll-linked
-            AnimatedLine for this seam, mirroring the Hero→Servicios treatment. */}
-        <ReservasSection
-          services={services}
-          professionals={professionals}
-          closedWeekdays={closedWeekdays}
-        />
-      </main>
-      <SectionDivider />
-      <Footer footer={content.footer} />
-    </>
-  );
+export default function Home() {
+  return <PublicHome locale="es" />;
 }

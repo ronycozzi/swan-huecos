@@ -3,7 +3,9 @@
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 
 import { Select } from '@/components/ui/select';
-import { APPOINTMENT_STATUS_LABELS } from '@/lib/appointment-status';
+import { appointmentStatusLabels } from '@/lib/appointment-status';
+import { useLocale } from '@/components/i18n/locale-provider';
+import { getAdminMessages } from '@/lib/i18n/admin-messages';
 
 type CalendarFiltersProps = {
   professionals: { id: string; name: string }[];
@@ -23,6 +25,8 @@ export function CalendarFilters({
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const locale = useLocale();
+  const { text: t } = getAdminMessages(locale);
 
   function updateParam(key: string, value: string) {
     const params = new URLSearchParams(searchParams.toString());
@@ -34,12 +38,12 @@ export function CalendarFilters({
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
       <Select
-        label="Profesional"
+        label={t('Profesional', 'Professional')}
         size="sm"
         value={professionalId}
         onChange={(e) => updateParam('professionalId', e.target.value)}
       >
-        <option value="">Todas</option>
+        <option value="">{t('Todas', 'All')}</option>
         {professionals.map((p) => (
           <option key={p.id} value={p.id}>
             {p.name}
@@ -47,12 +51,12 @@ export function CalendarFilters({
         ))}
       </Select>
       <Select
-        label="Servicio"
+        label={t('Servicio', 'Service')}
         size="sm"
         value={serviceId}
         onChange={(e) => updateParam('serviceId', e.target.value)}
       >
-        <option value="">Todos</option>
+        <option value="">{t('Todos', 'All')}</option>
         {services.map((s) => (
           <option key={s.id} value={s.id}>
             {s.name}
@@ -60,13 +64,13 @@ export function CalendarFilters({
         ))}
       </Select>
       <Select
-        label="Estado"
+        label={t('Estado', 'Status')}
         size="sm"
         value={status}
         onChange={(e) => updateParam('status', e.target.value)}
       >
-        <option value="">Todos</option>
-        {Object.entries(APPOINTMENT_STATUS_LABELS).map(([value, label]) => (
+        <option value="">{t('Todos', 'All')}</option>
+        {Object.entries(appointmentStatusLabels(locale)).map(([value, label]) => (
           <option key={value} value={value}>
             {label}
           </option>

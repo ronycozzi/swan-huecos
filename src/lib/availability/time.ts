@@ -1,9 +1,8 @@
-/**
- * Times are stored as "HH:mm" strings and compared as minutes-since-midnight
- * in server-local time. No timezone handling yet — acceptable for a
- * single-location business, flagged here as a scope boundary rather than
- * silently assumed.
- */
+import {
+  businessDateAtMinutes,
+  businessEndOfDay,
+  businessStartOfDay,
+} from '@/lib/business-time';
 
 export function timeToMinutes(hhmm: string): number {
   const [hours, minutes] = hhmm.split(':').map(Number);
@@ -17,21 +16,15 @@ export function minutesToTime(minutes: number): string {
 }
 
 export function startOfDay(date: Date): Date {
-  const copy = new Date(date);
-  copy.setHours(0, 0, 0, 0);
-  return copy;
+  return businessStartOfDay(date);
 }
 
 export function endOfDay(date: Date): Date {
-  const copy = new Date(date);
-  copy.setHours(23, 59, 59, 999);
-  return copy;
+  return businessEndOfDay(date);
 }
 
 export function dateAtMinutes(date: Date, minutes: number): Date {
-  const copy = startOfDay(date);
-  copy.setMinutes(minutes);
-  return copy;
+  return businessDateAtMinutes(date, minutes);
 }
 
 export function minutesBetween(from: Date, to: Date): number {

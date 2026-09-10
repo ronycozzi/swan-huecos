@@ -11,8 +11,10 @@ type TabsProps = {
 
 /**
  * Presentational only — the caller renders whichever panel matches `value`.
- * No current consumer in the app yet; built now because Bloque 4+ (forms
- * for servicios/profesionales) need it immediately and duplicating this
+ * Used by calendar-view-tabs.tsx to switch the admin calendar between
+ * día/semana/mes. Note that consumer NAVIGATES (router.push) rather than
+ * swapping a panel, so the tablist ARIA here promises a relationship
+ * that doesn't exist — see the note below and duplicating this
  * later would be worse than building it slightly ahead.
  */
 export function Tabs({ items, value, onChange, className }: TabsProps) {

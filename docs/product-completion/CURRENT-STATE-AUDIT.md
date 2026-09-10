@@ -2,6 +2,8 @@
 
 Fecha: 2026-08-06. Generado leyendo el repositorio y la base de datos reales — no de memoria ni del resumen previo. Este documento es el gate antes de tocar comportamiento, según lo pedido: nada de lo que sigue se implementa en esta pasada.
 
+> ⚠ **Superado. Pese al título, esto no describe el estado actual** — es la foto del 2026-08-06 que sirvió de punto de partida al programa de completitud, y se deja como registro de dónde se arrancó. Casi todo lo que abajo figura como faltante ya existe: `/admin/servicios`, `/admin/profesionales`, `/admin/horarios`, `/admin/contenido`, `/admin/calendario`, `/admin/cuenta` y `/admin/publicacion` están todos implementados, y las 3 migraciones que menciona hoy son 7. Para el estado real: `/admin/publicacion` (contenido y configuración), `npm test` (código), `git log` (qué cambió y por qué).
+
 ## 1. Rutas reales
 
 | Ruta | Tipo | Protegida | Implementación |
