@@ -84,7 +84,7 @@ export function Header({ ctaPrimary, locale }: { ctaPrimary: string; locale: Pub
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  'relative py-1 font-body text-sm font-medium tracking-[0.01em] transition-colors duration-300',
+                  'relative py-3 font-body text-sm font-medium tracking-[0.01em] transition-colors duration-300',
                   isActive ? 'text-text-primary' : 'text-text-secondary hover:text-text-primary',
                 )}
               >

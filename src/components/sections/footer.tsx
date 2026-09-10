@@ -122,7 +122,7 @@ export function Footer({
               <li key={item.href}>
                 <a
                   href={item.href}
-                  className="text-sm text-text-secondary transition-colors hover:text-text-primary"
+                  className="-my-2 inline-block py-2 text-sm text-text-secondary transition-colors hover:text-text-primary"
                 >
                   {item.label}
                 </a>
@@ -173,7 +173,7 @@ export function Footer({
             <p className="font-mono text-[0.625rem] font-medium uppercase tracking-[0.18em] text-champagne-dark">
               {locale === 'en' ? 'Hours' : 'Horarios'}
             </p>
-            <p className="mt-4 text-sm italic text-text-secondary">{footer.hours}</p>
+            <p className="mt-4 text-sm text-text-secondary">{footer.hours}</p>
           </Reveal>
         ) : null}
       </Reveal>
@@ -189,12 +189,12 @@ export function Footer({
                 the site itself and not only from inside the form. */}
             <a
               href={publicPath(locale, '/privacidad')}
-              className="underline underline-offset-4 transition-colors hover:text-text-primary"
+              className="-my-2 inline-block py-2 underline underline-offset-4 transition-colors hover:text-text-primary"
             >
               {locale === 'en' ? 'Privacy policy' : 'Política de privacidad'}
             </a>
             {locale === 'en' || isPlaceholder(footer.legalNote) ? null : (
-              <span className="italic">{footer.legalNote}</span>
+              <span>{footer.legalNote}</span>
             )}
             <LanguageSwitcher
               locale={locale}

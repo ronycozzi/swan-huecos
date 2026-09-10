@@ -29,7 +29,7 @@ export function Nosotros({ content }: { content: (typeof siteContent)['nosotros'
           speed={110}
           className="pointer-events-none absolute -right-6 top-0 -z-10 select-none sm:right-[6%]"
         >
-          <span className="font-display text-[clamp(10rem,22vw,20rem)] italic leading-none text-champagne-dark/[0.07]">
+          <span className="font-display text-[clamp(10rem,22vw,20rem)] leading-none text-champagne-dark/[0.07]">
             “
           </span>
         </ParallaxLayer>
@@ -49,7 +49,7 @@ export function Nosotros({ content }: { content: (typeof siteContent)['nosotros'
                 <Reveal
                   as="p"
                   variants={scaleBlurIn}
-                  className="text-balance font-display text-[clamp(1.375rem,2.4vw,1.75rem)] font-medium italic leading-[1.35] text-text-primary"
+                  className="text-balance font-display text-[clamp(1.375rem,2.4vw,1.75rem)] font-medium leading-[1.35] text-text-primary"
                 >
                   {lede}
                 </Reveal>

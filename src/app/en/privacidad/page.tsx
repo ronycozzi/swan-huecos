@@ -28,6 +28,9 @@ export const metadata: Metadata = {
     url: '/en/privacidad',
     type: 'website',
     locale: 'en_US',
+    // `openGraph` a nivel página reemplaza el objeto del layout entero, así
+    // que sin repetir la imagen la página se compartía sin tarjeta.
+    images: [{ url: '/opengraph-image', width: 1200, height: 630 }],
     alternateLocale: ['es_AR'],
   },
   twitter: {

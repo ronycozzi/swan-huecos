@@ -96,7 +96,7 @@ export function ClientName({
   client: { firstName: string; lastName: string; phone: string };
 }) {
   if (isErasedClient(client.phone)) {
-    return <span className="italic text-text-secondary/70">{client.firstName}</span>;
+    return <span className="text-text-secondary/70">{client.firstName}</span>;
   }
   return (
     <>

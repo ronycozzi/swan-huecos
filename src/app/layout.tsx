@@ -18,7 +18,7 @@ const display = Cormorant_Garamond({
   variable: '--font-display',
   subsets: ['latin'],
   weight: ['400', '500'],
-  style: ['normal', 'italic'],
+  style: ['normal'],
 });
 
 // 700 se cargaba y no hay un solo `font-bold` en toda la app.
