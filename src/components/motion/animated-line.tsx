@@ -20,8 +20,24 @@ type AnimatedLineProps = {
  * *entering* section: that section paints its own background before its
  * children, so this can sit at `-z-10` (visible above that background,
  * behind normal content) and bleed upward past the section's own top edge
- * into the seam — no changes to the previous section's markup or its
- * `overflow-hidden` (which only clips that section's own children) needed.
+ * into the seam — no changes to the previous section's `overflow-hidden`
+ * (which only clips that section's own children) needed.
+ *
+ * `-z-10` only buys "behind normal content" INSIDE this section's stacking
+ * context. The upward bleed lands in the *previous* section, and when the
+ * entering section is itself a stacking context (`relative z-0`, which
+ * Servicios and Reservas need) that whole context — this band included —
+ * paints after everything in the previous section, content and all. The
+ * crossfade below reaches ~55% opacity by the bottom of the Hero, and
+ * compositing it over content collapses contrast: the Hero CTA painted
+ * #9b9489 instead of #5c5145 (its label 6.2:1 → 2.1:1), the ghost CTA
+ * next to it 10.8:1 → 2.7:1, the last FAQ question 9.7:1 → 4.2:1 — all
+ * measured off screenshots, all below the 4.5:1 of WCAG AA. So the
+ * previous section owes this band one thing — its content must sit
+ * above it, via
+ * `relative z-10` on the content wrapper, never on the section itself,
+ * which would hide the seam behind that section's background. See
+ * hero.tsx and reservation-faq.tsx.
  *
  * Drawn via `pathLength` (same idiom as `drawLine` in lib/motion/variants.ts)
  * scrubbed against the scroll distance of the seam itself, not a

@@ -86,7 +86,12 @@ export function ReservationFaq({
 
   return (
     <section id="preguntas" className="border-y border-border bg-bg-secondary py-24 sm:py-32">
-      <Container>
+      {/* `relative z-10` sobre el contenido, no sobre la sección: la costura de
+          Reservas sangra hacia arriba dentro de esta sección y `#reservas` es
+          `z-0`, así que se pinta encima de todo `#preguntas`. Ver la nota de
+          animated-line.tsx. Subir la sección entera taparía la costura con
+          este fondo opaco; subir sólo el contenido la deja verse alrededor. */}
+      <Container className="relative z-10">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-5">
             <SectionHeading

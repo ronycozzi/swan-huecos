@@ -155,9 +155,21 @@ export function Hero({
         </motion.div>
       </div>
 
+      {/* `z-10`: la costura de Servicios (AnimatedLine) sangra hacia arriba
+          hasta 340 px dentro de esta portada, y `#servicios` es `z-0` — o sea
+          un contexto de apilado que se pinta DESPUÉS de todo `#top`. Sin este
+          z-10 el degradado de la costura se componía encima del contenido del
+          hero: el CTA `bg-champagne-dark` se pintaba #9b9489 en vez de
+          #5c5145 (55 % de --bg-secondary encima), y su rótulo caía de 6.2:1
+          a 2.1:1 de contraste; el CTA fantasma de al lado, de 10.8:1 a
+          2.7:1. Con z-10 el contenido queda por
+          encima de la costura sin taparla: este contenedor es transparente,
+          así que el degradado se sigue viendo alrededor del texto. Va acá y no
+          en `<section id="top">` a propósito: subir la sección entera taparía
+          la costura completa, que es lo que ya le pasa a la de Nosotros. */}
       <motion.div
         style={prefersReducedMotion ? undefined : { y: contentY }}
-        className="relative w-full"
+        className="relative z-10 w-full"
       >
         <Container>
           {/*
