@@ -20,6 +20,8 @@ import type { Service } from '@/lib/data/types';
 // CSS de .swan-enter, con el mismo valor (DURATION.editorial = 0.9s).
 import { SCALE, SPRING } from '@/lib/motion/tokens';
 import { siteContent } from '@/lib/data/site-content';
+import { formatDuration } from '@/lib/format';
+import { requestServiceSelection } from '@/lib/select-service-event';
 import { publicText, type PublicLocale } from '@/lib/public-i18n';
 
 /** Shared by OrganicField's drift and the light-shift layer's opacity pulse
@@ -36,7 +38,19 @@ export function Hero({
   locale: PublicLocale;
 }) {
   const titleWords = content.title.split(' ');
-  const visualServices = services.filter((service) => service.image).slice(0, 3);
+  // La escala se ordena por duración: la portada se lee de menos a más rato.
+  // El tope se redondea al hito de 30′ siguiente para que la regla termine en
+  // un número legible y no en el largo del tratamiento más extenso.
+  const escala = [...services]
+    .filter((service) => service.durationMinutes > 0)
+    .sort((a, b) => a.durationMinutes - b.durationMinutes)
+    .slice(0, 6);
+  const duracionMayor = escala.reduce(
+    (mayor, service) => Math.max(mayor, service.durationMinutes),
+    0,
+  );
+  const tope = Math.max(60, Math.ceil(duracionMayor / 30) * 30);
+  const hitos = Array.from({ length: tope / 30 }, (_, i) => (i + 1) * 30);
   const sectionRef = useRef<HTMLElement>(null);
   const prefersReducedMotion = usePrefersReducedMotion();
   // The ambient loops below run on `repeat: Infinity` — without this they'd
@@ -147,160 +161,143 @@ export function Hero({
       >
         <Container>
           {/*
-            La portada abría como las otras demos del estudio: el enunciado a
-            la izquierda y un visual enfrentado a la derecha. En un centro de
-            estética eso desaprovecha lo único que decide: ver el tratamiento.
+            La portada mostraba un enunciado grande y, debajo, tres fotos de
+            tratamientos. Antes ese mismo material estaba a izquierda y
+            derecha. Cambió de lugar dos veces y siguió siendo lo mismo:
+            enunciado que domina, imágenes que acompañan, una acción genérica.
 
-            El texto pasa a una franja contenida arriba y los tratamientos
-            bajan a una fila de piezas altas, a la misma altura, como una
-            galería. Se elige mirando, no leyendo.
+            Lo que decide una reserva acá no es la foto ni la frase: es el
+            tiempo. La portada pasa a ser una REGLA DE TIEMPO. Cada tratamiento
+            es una barra cuyo largo es su duración real, todas apoyadas sobre
+            la misma escala, y elegir una abre el turnero con ese servicio ya
+            seleccionado. Se elige por el rato que una tiene libre, que es como
+            se decide de verdad.
           */}
-          <div className="flex flex-col gap-12 lg:gap-14">
-            <div className="max-w-3xl">
+          <div className="flex flex-col gap-[clamp(1.75rem,4vw,2.75rem)]">
+            <div
+              style={{ '--enter-y': '14px', '--enter-delay': '200ms' } as CSSProperties}
+              className="hero-reduced-safe swan-enter flex flex-wrap items-baseline gap-x-6 gap-y-2"
+            >
               <p className="flex items-center gap-3 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.32em] text-champagne-dark">
                 <span aria-hidden className="h-px w-10 bg-champagne-dark/60" />
                 {siteContent.brand.name}
               </p>
-
-              <h1 className="mt-7 overflow-hidden text-balance">
-                {titleWords.map((word, i) => (
-                  <Fragment key={word + i}>
-                    <span className="inline-block overflow-hidden pb-2 align-top">
-                      <span
-                        style={
-                          {
-                            '--enter-y': '110%',
-                            '--enter-duration': '1000ms',
-                            '--enter-delay': `${200 + i * 55}ms`,
-                          } as CSSProperties
-                        }
-                        className="hero-reduced-safe swan-enter inline-block font-display text-[clamp(3rem,5.5vw,5.75rem)] font-medium leading-[0.96] tracking-[-0.025em] text-text-primary"
-                      >
-                        {word}
-                      </span>
-                    </span>
-                    {/* Real space as a sibling, outside the clipped box — keeps
-                        the accessible text "word word" instead of "wordword".
-                        Sized to match the word glyphs so the gap reads correctly
-                        at this display scale instead of the inherited body size. */}
-                    {i < titleWords.length - 1 ? (
-                      <span className="inline-block font-display text-[clamp(3rem,5.5vw,5.75rem)]">
-                        {' '}
-                      </span>
-                    ) : null}
-                  </Fragment>
-                ))}
-              </h1>
-
-              <div className="mt-9 max-w-2xl">
-                <p
-                  style={
-                    { '--enter-y': '16px', '--enter-delay': '700ms' } as CSSProperties
-                  }
-                  className="hero-reduced-safe swan-enter max-w-[54ch] text-balance text-base leading-relaxed text-text-secondary sm:text-lg"
-                >
-                  {content.subtitle}
-                </p>
-
-                <div
-                  style={
-                    { '--enter-y': '16px', '--enter-delay': '820ms' } as CSSProperties
-                  }
-                  className="hero-reduced-safe swan-enter mt-7 flex flex-wrap items-center gap-x-8 gap-y-4"
-                >
-                  <MagneticButton>
-                    <Button href="#reservas" variant="primary">
-                      {content.ctaPrimary}
-                    </Button>
-                  </MagneticButton>
-                  <Button href="#servicios" variant="ghost">
-                    {content.ctaSecondary}
-                  </Button>
-                </div>
-              </div>
-
-{/* Entrada por CSS (.swan-enter en globals.css), no por Motion: Motion
-              resuelve `initial` en el primer render y lo escribe como style
-              inline, así que esto salía del servidor invisible y no se veía
-              hasta que hidrataba el bundle. Los números son los mismos que
-              tenía la animación de JS. */}
-              <div
-                style={
-                  { '--enter-y': '12px', '--enter-delay': '940ms' } as CSSProperties
-                }
-                className="hero-reduced-safe swan-enter mt-9 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-5"
-              >
-                <span className="font-mono text-[0.625rem] font-semibold uppercase tracking-[0.2em] text-wine">
-                  {publicText(locale, 'En un mismo lugar', 'All in one place')}
-                </span>
-                <span
-                  aria-hidden
-                  className="hidden h-1 w-1 rounded-full bg-champagne-dark sm:block"
-                />
-                <span className="text-sm text-text-secondary">
-                  {publicText(
-                    locale,
-                    'Servicio, profesional y horario a tu elección',
-                    'Your choice of service, professional and time',
-                  )}
-                </span>
-              </div>
+              <p className="text-sm text-text-secondary">{content.subtitle}</p>
             </div>
 
-            {visualServices.length > 0 ? (
-              <div
-                style={
-                  {
-                    '--enter-x': '28px',
-                    '--enter-duration': '1100ms',
-                    '--enter-delay': '450ms',
-                  } as CSSProperties
-                }
-                className="hero-reduced-safe swan-enter relative"
-              >
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-5">
-                  {visualServices.map((service, index) => (
-                    <figure
-                      key={service.id}
-                      className="relative h-[15rem] overflow-hidden border border-white/30 shadow-[var(--shadow-elevated)] sm:h-[19rem] lg:h-[23rem]"
+            {/* El enunciado sigue entrando palabra por palabra y por CSS, no por
+                Motion: sin eso saldría del servidor invisible y aparecería recién
+                al hidratar. Lo que cambió es la escala —ya no es el monumento de
+                la portada, es la línea que acompaña a la regla. */}
+            <h1 className="max-w-[22ch] overflow-hidden text-balance font-display text-[clamp(1.75rem,3vw,2.75rem)] leading-[1.06] tracking-[-0.02em]">
+              {titleWords.map((word, i) => (
+                <Fragment key={word + i}>
+                  <span className="inline-block overflow-hidden pb-1 align-top">
+                    <span
+                      style={
+                        {
+                          '--enter-y': '110%',
+                          '--enter-duration': '820ms',
+                          '--enter-delay': `${260 + i * 45}ms`,
+                        } as CSSProperties
+                      }
+                      className="hero-reduced-safe swan-enter inline-block font-display text-[clamp(1.75rem,3vw,2.75rem)] font-medium leading-[1.06] tracking-[-0.02em] text-text-primary"
                     >
-                      <Image
-                        src={service.image!}
-                        alt=""
-                        fill
-                        priority={index === 0}
-                        sizes="(min-width: 640px) 31vw, 92vw"
-                        className="object-cover transition-transform duration-700 ease-[var(--ease-fluid)] hover:scale-[1.025]"
-                      />
-                      <div
-                        aria-hidden
-                        className="absolute inset-0 bg-gradient-to-t from-[rgba(37,37,35,0.72)] via-transparent to-transparent"
-                      />
-                      <figcaption
-                        className="absolute inset-x-4 bottom-4 text-white"
+                      {word}
+                    </span>
+                  </span>
+                  {/* El separador va como texto suelto del h1, no dentro de un
+                      `inline-block`: un inline-block cuyo único contenido es un
+                      espacio lo colapsa a cero y el título sale "Unespacio.
+                      Muchasformas". El h1 ya lleva la escala del display, así
+                      que el espacio mide lo que tiene que medir y además sigue
+                      siendo un punto válido de corte de línea. */}
+                  {i < titleWords.length - 1 ? ' ' : null}
+                </Fragment>
+              ))}
+            </h1>
+
+            {escala.length > 0 ? (
+              <div
+                style={{ '--enter-y': '18px', '--enter-delay': '420ms' } as CSSProperties}
+                className="hero-reduced-safe swan-enter swan-regla"
+              >
+                <div className="swan-regla__cabecera">
+                  <p className="swan-regla__pregunta">
+                    {publicText(locale, '¿Cuánto tiempo tenés?', 'How much time do you have?')}
+                  </p>
+                  <ol aria-hidden className="swan-regla__escala">
+                    {hitos.map((minutos) => (
+                      <li
+                        key={minutos}
+                        className="swan-regla__hito"
+                        style={{ '--posicion': minutos / tope } as CSSProperties}
                       >
-                        <span className="font-mono text-[0.625rem] uppercase tracking-[0.18em] text-white/75">
-                          {service.category}
+                        <span className="swan-regla__hito-marca" />
+                        <span className="swan-regla__hito-texto">{minutos}′</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+
+                <ul className="swan-regla__lista">
+                  {escala.map((service, index) => (
+                    <li key={service.id} className="swan-regla__fila">
+                      <a
+                        href="#reservas"
+                        onClick={() => requestServiceSelection(service.id)}
+                        className="swan-regla__enlace"
+                        style={{ '--duracion': service.durationMinutes / tope } as CSSProperties}
+                      >
+                        <span className="swan-regla__ficha">
+                          <span className="swan-regla__categoria">{service.category}</span>
+                          <span className="swan-regla__nombre">{service.name}</span>
                         </span>
-                        <span className="mt-1 block font-display text-lg leading-tight sm:text-xl">
-                          {service.name}
+
+                        <span aria-hidden className="swan-regla__barra">
+                          {service.image ? (
+                            <Image
+                              src={service.image}
+                              alt=""
+                              fill
+                              priority={index === 0}
+                              sizes="(min-width: 1024px) 46vw, 92vw"
+                              className="swan-regla__foto"
+                            />
+                          ) : null}
                         </span>
-                      </figcaption>
-                    </figure>
+
+                        <span className="swan-regla__tiempo">
+                          {formatDuration(service.durationMinutes, locale)}
+                        </span>
+                      </a>
+                    </li>
                   ))}
-
-                </div>
-
-                <div className="mt-5 inline-flex flex-wrap items-baseline gap-x-3 gap-y-1 border border-border bg-surface-solid/95 px-4 py-3 shadow-[var(--shadow-elevated)] backdrop-blur-sm">
-                  <p className="font-mono text-[0.625rem] uppercase tracking-[0.18em] text-champagne-dark">
-                    {publicText(locale, 'Reserva online', 'Online booking')}
-                  </p>
-                  <p className="text-sm text-text-primary">
-                    {publicText(locale, 'Simple, clara y a tu ritmo.', 'Simple, clear and at your pace.')}
-                  </p>
-                </div>
+                </ul>
               </div>
             ) : null}
+
+            <div
+              style={{ '--enter-y': '12px', '--enter-delay': '620ms' } as CSSProperties}
+              data-hero="actions"
+              className="hero-reduced-safe swan-enter flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-border pt-6"
+            >
+              <MagneticButton>
+                <Button href="#reservas" variant="primary">
+                  {content.ctaPrimary}
+                </Button>
+              </MagneticButton>
+              <Button href="#servicios" variant="ghost">
+                {content.ctaSecondary}
+              </Button>
+              <span className="text-sm text-text-secondary">
+                {publicText(
+                  locale,
+                  'Servicio, profesional y horario a tu elección',
+                  'Your choice of service, professional and time',
+                )}
+              </span>
+            </div>
           </div>
         </Container>
       </motion.div>

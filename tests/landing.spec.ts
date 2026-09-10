@@ -752,9 +752,14 @@ test.describe('sin JavaScript', () => {
       .toBe(true);
     expect(await palabras.count()).toBeGreaterThan(0);
 
-    // El CTA del hero, scopeado a la sección: el header renderiza antes uno
-    // con el mismo texto, así que un `.first()` sin scope mide el equivocado.
-    await expect(page.locator('#top a[href="#reservas"]')).toBeVisible();
+    // El CTA del hero, scopeado a su bloque de acciones: el header renderiza
+    // antes uno con el mismo texto, y desde que la portada es una regla de
+    // tiempo cada tratamiento también es un enlace a #reservas —así que el
+    // selector tiene que apuntar al CTA, no a "algún enlace a reservas".
+    await expect(page.locator('#top [data-hero="actions"] a[href="#reservas"]')).toBeVisible();
+
+    // Y los tratamientos de la regla, que son la forma de elegir sin JS.
+    expect(await page.locator('#top .swan-regla__enlace').count()).toBeGreaterThan(0);
 
     // El nombre del negocio en el header.
     await expect(page.locator('header a[href="#top"]')).toHaveCSS('opacity', '1');

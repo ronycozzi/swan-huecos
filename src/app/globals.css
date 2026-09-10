@@ -263,3 +263,187 @@ body {
   background: var(--accent-champagne);
   color: var(--bg-primary);
 }
+
+
+/* ==================================================================
+ * PORTADA — la regla del tiempo.
+ *
+ * Cada tratamiento es una barra cuyo largo es su duración real sobre una
+ * escala común que termina en un hito de 30′. La silueta —una escalera de
+ * barras que se alarga— es la composición: no hay enunciado gigante ni
+ * galería de fotos enfrentada al texto.
+ *
+ * La foto vive DENTRO de la barra y no lleva texto encima, así que no hace
+ * falta un velo para el contraste: el nombre y la duración se leen sobre el
+ * fondo de la página, con su contraste propio, y la imagen aporta materia.
+ *
+ * En teléfono la fila se parte en dos renglones —ficha arriba, barra abajo—
+ * y la escala se mantiene: la barra sigue midiendo lo mismo en proporción,
+ * que es lo único que hay que poder comparar de un vistazo.
+ * ================================================================== */
+
+.swan-regla {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.swan-regla__cabecera {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+.swan-regla__pregunta {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent-dark);
+}
+
+.swan-regla__escala {
+  position: relative;
+  display: block;
+  height: 1.25rem;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.swan-regla__hito {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--posicion) * 100%);
+  transform: translateX(-100%);
+  padding-right: 0.375rem;
+}
+
+.swan-regla__hito-marca {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  display: block;
+  height: 0.5rem;
+  width: 1px;
+  background: var(--border-strong);
+}
+
+.swan-regla__hito-texto {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.12em;
+  color: var(--text-secondary);
+}
+
+.swan-regla__lista {
+  display: flex;
+  flex-direction: column;
+}
+
+.swan-regla__fila + .swan-regla__fila {
+  border-top: 1px solid var(--border);
+}
+
+/* En teléfono la fila son dos renglones y la colocación va declarada: con
+   colocación automática la barra a ancho completo empujaba la duración a un
+   tercer renglón suelto, lejos del nombre al que pertenece. */
+.swan-regla__enlace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: 0.375rem 1rem;
+  padding-block: 0.625rem;
+}
+
+.swan-regla__ficha {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.125rem;
+  grid-area: 1 / 1;
+}
+
+.swan-regla__tiempo {
+  grid-area: 1 / 2;
+}
+
+.swan-regla__categoria {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.swan-regla__nombre {
+  font-family: var(--font-display);
+  font-size: clamp(1.0625rem, 1.6vw, 1.5rem);
+  line-height: 1.15;
+  color: var(--text-primary);
+}
+
+.swan-regla__tiempo {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  color: var(--text-primary);
+  text-align: right;
+}
+
+/* La barra: el dato hecho forma. Su ancho ES la duración. */
+.swan-regla__barra {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  height: 1.75rem;
+  width: calc(var(--duracion) * 100%);
+  min-width: 3rem;
+  grid-area: 2 / 1 / 3 / -1;
+  background: var(--accent-champagne-soft);
+  transition: transform 420ms var(--ease-fluid);
+  transform-origin: left center;
+}
+
+.swan-regla__foto {
+  object-fit: cover;
+  object-position: center;
+}
+
+.swan-regla__enlace:hover .swan-regla__barra,
+.swan-regla__enlace:focus-visible .swan-regla__barra {
+  transform: scaleY(1.12);
+}
+
+.swan-regla__enlace:hover .swan-regla__nombre,
+.swan-regla__enlace:focus-visible .swan-regla__nombre {
+  color: var(--accent-dark);
+}
+
+@media (min-width: 64rem) {
+  .swan-regla__cabecera {
+    grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
+    align-items: end;
+    gap: 1.5rem;
+  }
+
+  .swan-regla__enlace {
+    grid-template-columns: minmax(0, 16rem) minmax(0, 1fr) auto;
+    grid-template-rows: auto;
+    gap: 1.5rem;
+    padding-block: 0.625rem;
+  }
+
+  .swan-regla__ficha {
+    grid-area: auto;
+  }
+
+  .swan-regla__barra {
+    height: 2.75rem;
+    grid-area: auto;
+  }
+
+  .swan-regla__tiempo {
+    grid-area: auto;
+  }
+}
