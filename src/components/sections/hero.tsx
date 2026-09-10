@@ -266,6 +266,9 @@ export function Hero({
                           <span className="swan-regla__nombre">{service.name}</span>
                         </span>
 
+                        {/* La barra mide lo que dura el tratamiento, así que la imagen
+                            también: `sizes` se calcula por barra y el navegador deja de
+                            bajar 750 px para mostrar 300. */}
                         <span aria-hidden className="swan-regla__barra">
                           {service.image ? (
                             <Image
@@ -273,7 +276,7 @@ export function Hero({
                               alt=""
                               fill
                               priority={index === 0}
-                              sizes="(min-width: 1024px) 46vw, 92vw"
+                              sizes={`(min-width: 1024px) ${Math.max(8, Math.round((service.durationMinutes / tope) * 46))}vw, ${Math.max(16, Math.round((service.durationMinutes / tope) * 92))}vw`}
                               className="swan-regla__foto"
                             />
                           ) : null}
