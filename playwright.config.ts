@@ -40,6 +40,9 @@ export default defineConfig({
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
+
+    // Para usar el Chrome ya instalado en vez de bajar el de Playwright.
+    launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROME_PATH },
   },
 
   /* Configure projects for major browsers */

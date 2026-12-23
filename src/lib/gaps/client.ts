@@ -34,6 +34,9 @@ export async function request<T extends z.ZodType>(
     response = await fetch(url, {
       method,
       signal,
+      // Un cambio se muestra antes de que el servidor conteste. Si en ese momento
+      // se cambia de pantalla, el pedido tiene que llegar igual.
+      keepalive: method !== 'GET',
       headers: {
         ...(body === undefined ? {} : { 'content-type': 'application/json' }),
         ...(simulateFailure ? { 'x-simular-fallo': '1' } : {}),

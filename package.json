@@ -15,7 +15,8 @@
     "admin:password": "tsx scripts/set-admin-password.ts",
     "postinstall": "prisma generate",
     "typecheck": "next typegen && tsc --noEmit",
-    "db:seed:huecos": "tsx prisma/seed-huecos.ts"
+    "db:seed:huecos": "tsx prisma/seed-huecos.ts",
+    "demo": "tsx scripts/demo.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
