@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 
 import { db } from '@/lib/db';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
+import { Button, buttonClasses } from '@/components/ui/button';
+import { Select } from '@/components/ui/select';
 import { AppointmentRowActions } from '@/components/admin/appointment-row-actions';
 import { AppointmentRescheduleTrigger } from '@/components/admin/appointment-reschedule-dialog';
 import { ClientErasureButton } from '@/components/admin/client-erasure-button';
@@ -22,17 +24,20 @@ import {
 import { getAllProfessionalsAdmin } from '@/lib/queries/admin-catalog';
 import {
   BUSINESS_TIME_ZONE,
+  businessDateFromIsoDate,
+  businessEndOfDay,
   businessIsoDate,
   businessMinutes,
   businessStartOfDay,
 } from '@/lib/business-time';
 import { minutesToTime } from '@/lib/availability/time';
 import { requireAdmin } from '@/lib/auth/require-admin';
-import { lastSearchParam } from '@/lib/calendar-range';
+import { isValidIsoDate, lastSearchParam } from '@/lib/calendar-range';
 import { isErasedClient } from '@/lib/client-erasure';
 import { cn } from '@/lib/cn';
 import { appointmentServiceName } from '@/lib/appointment-snapshot';
-import type { Prisma } from '@/generated/prisma/client';
+import { AppointmentStatus, type Prisma } from '@/generated/prisma/client';
+import { appointmentStatusLabel } from '@/lib/appointment-status';
 import { getLocalePreference } from '@/lib/i18n/locale';
 import { getAdminMessages } from '@/lib/i18n/admin-messages';
 
@@ -43,13 +48,18 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t('Reservas', 'Appointments') };
 }
 
-const PAGE_SIZE = 100;
+const PAGE_SIZE = 20;
 
 /** Ids fijos: el campo y su ayuda quedan en ramas distintas del formulario. */
 const SEARCH_FIELD_ID = 'reservas-buscar';
 const SEARCH_HINT_ID = 'reservas-buscar-ayuda';
 
 type Vista = 'proximos' | 'pasados';
+
+/** Lo que no es un estado del sistema se ignora, en vez de romper la consulta. */
+function parseStatus(raw: string | undefined): AppointmentStatus | undefined {
+  return Object.values(AppointmentStatus).find((status) => status === raw);
+}
 
 type ReservasPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -102,6 +112,13 @@ export default async function AdminReservasPage({ searchParams }: ReservasPagePr
   const query = lastSearchParam(params.q)?.slice(0, 80) ?? '';
   const vista: Vista = lastSearchParam(params.vista) === 'pasados' ? 'pasados' : 'proximos';
 
+  const estado = parseStatus(lastSearchParam(params.estado));
+  const diaParam = lastSearchParam(params.dia);
+  const dia = isValidIsoDate(diaParam) ? diaParam : undefined;
+  const pagina = Math.trunc(
+    Math.min(999, Math.max(1, Number(lastSearchParam(params.pagina)) || 1)),
+  );
+
   /**
    * El orden es por PROXIMIDAD del turno, no por fecha de reserva.
    *
@@ -118,15 +135,28 @@ export default async function AdminReservasPage({ searchParams }: ReservasPagePr
    */
   const ahora = new Date();
   const desdeHoy = businessStartOfDay(ahora);
-  const rango: Prisma.AppointmentWhereInput = query
-    ? {}
-    : vista === 'pasados'
-      ? { startsAt: { lt: desdeHoy } }
-      : { startsAt: { gte: desdeHoy } };
+  // Un día elegido manda sobre la solapa: preguntar por el martes pasado desde
+  // "Próximos" tiene que mostrar el martes pasado, no una lista vacía.
+  const rango: Prisma.AppointmentWhereInput = dia
+    ? {
+        startsAt: {
+          gte: businessDateFromIsoDate(dia),
+          lte: businessEndOfDay(businessDateFromIsoDate(dia)),
+        },
+      }
+    : query
+      ? {}
+      : vista === 'pasados'
+        ? { startsAt: { lt: desdeHoy } }
+        : { startsAt: { gte: desdeHoy } };
 
-  const where: Prisma.AppointmentWhereInput = { ...rango, ...searchWhere(query) };
+  const where: Prisma.AppointmentWhereInput = {
+    ...rango,
+    ...(estado ? { status: estado } : {}),
+    ...searchWhere(query),
+  };
   const orderBy: Prisma.AppointmentOrderByWithRelationInput =
-    !query && vista === 'proximos' ? { startsAt: 'asc' } : { startsAt: 'desc' };
+    dia || (!query && vista === 'proximos') ? { startsAt: 'asc' } : { startsAt: 'desc' };
 
   const [appointments, professionals, total, pendientes] = await Promise.all([
     db.appointment.findMany({
@@ -142,6 +172,7 @@ export default async function AdminReservasPage({ searchParams }: ReservasPagePr
         addOns: { orderBy: { createdAt: 'asc' } },
       },
       orderBy,
+      skip: (pagina - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
     }),
     getAllProfessionalsAdmin(),
@@ -176,7 +207,19 @@ export default async function AdminReservasPage({ searchParams }: ReservasPagePr
 
   const todayIso = businessIsoDate(new Date());
   const dias = groupByBusinessDay(appointments);
-  const hayMas = total > appointments.length;
+  const paginas = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const hayFiltros = Boolean(query || estado || dia);
+
+  /** La misma vista y los mismos filtros, en otra página. */
+  function hrefPagina(numero: number): string {
+    const next = new URLSearchParams();
+    if (vista === 'pasados') next.set('vista', vista);
+    if (query) next.set('q', query);
+    if (estado) next.set('estado', estado);
+    if (dia) next.set('dia', dia);
+    if (numero > 1) next.set('pagina', String(numero));
+    return next.size > 0 ? `/admin/reservas?${next}` : '/admin/reservas';
+  }
 
   return (
     <div>
@@ -234,12 +277,26 @@ export default async function AdminReservasPage({ searchParams }: ReservasPagePr
               placeholder={t('Código, nombre o teléfono', 'Code, name, or phone')}
             />
           </div>
+          <Select
+            label={t('Estado', 'Status')}
+            name="estado"
+            defaultValue={estado ?? ''}
+            className="min-w-40"
+          >
+            <option value="">{t('Todos', 'All')}</option>
+            {Object.values(AppointmentStatus).map((status) => (
+              <option key={status} value={status}>
+                {appointmentStatusLabel(status, locale)}
+              </option>
+            ))}
+          </Select>
+          <Input label={t('Día', 'Day')} name="dia" type="date" defaultValue={dia ?? ''} />
           {/* La vista viaja con la búsqueda para no perderla al buscar. */}
           {vista === 'pasados' ? <input type="hidden" name="vista" value="pasados" /> : null}
           <Button variant="secondary" size="sm">
             {t('Buscar', 'Search')}
           </Button>
-          {query ? (
+          {hayFiltros ? (
             <a
               href="/admin/reservas"
               className="py-2 text-xs text-text-secondary underline decoration-dotted underline-offset-4 transition-colors hover:text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-dark"
@@ -298,27 +355,32 @@ export default async function AdminReservasPage({ searchParams }: ReservasPagePr
           <div className="border border-border bg-surface-solid">
             <EmptyState
               title={
-                query
+                hayFiltros
                   ? t('Ninguna reserva coincide', 'No appointments match')
                   : vista === 'pasados'
                     ? t('Todavía no hay turnos pasados', 'There are no past appointments yet')
                     : t('No hay turnos por delante', 'There are no upcoming appointments')
               }
               description={
-                query
+                estado || dia
                   ? t(
-                      'Probá con el código completo, sólo el apellido, o los últimos dígitos del teléfono.',
-                      'Try the full code, only the last name, or the last digits of the phone number.',
+                      'Probá con otro estado u otro día, o limpiá los filtros.',
+                      'Try another status or day, or clear the filters.',
                     )
-                  : vista === 'pasados'
+                  : query
                     ? t(
-                        'Acá van a quedar los turnos una vez que pase su fecha.',
-                        'Appointments will appear here after their date has passed.',
+                        'Probá con el código completo, sólo el apellido, o los últimos dígitos del teléfono.',
+                        'Try the full code, only the last name, or the last digits of the phone number.',
                       )
-                    : t(
-                        'Cuando una clienta reserve desde la landing, va a aparecer acá. También podés cargar un turno a mano desde el Calendario.',
-                        'When a client books from the website, it will appear here. You can also add an appointment manually from the Calendar.',
-                      )
+                    : vista === 'pasados'
+                      ? t(
+                          'Acá van a quedar los turnos una vez que pase su fecha.',
+                          'Appointments will appear here after their date has passed.',
+                        )
+                      : t(
+                          'Cuando una clienta reserve desde la landing, va a aparecer acá. También podés cargar un turno a mano desde el Calendario.',
+                          'When a client books from the website, it will appear here. You can also add an appointment manually from the Calendar.',
+                        )
               }
             />
           </div>
@@ -401,13 +463,29 @@ export default async function AdminReservasPage({ searchParams }: ReservasPagePr
               </section>
             ))}
 
-            {hayMas ? (
-              <p className="border-t border-border px-4 py-3 text-sm text-text-secondary sm:px-5">
-                {t(
-                  `Se muestran los primeros ${appointments.length} de ${total}. ${query ? 'Afiná la búsqueda' : 'Usá el buscador'} para llegar a los demás.`,
-                  `Showing the first ${appointments.length} of ${total}. ${query ? 'Refine your search' : 'Use the search'} to find the rest.`,
+            {paginas > 1 ? (
+              <nav
+                aria-label={t('Páginas de reservas', 'Appointment pages')}
+                className="flex items-center justify-between gap-3 border-t border-border px-4 py-3 sm:px-5"
+              >
+                {pagina > 1 ? (
+                  <Link href={hrefPagina(pagina - 1)} className={buttonClasses({ size: 'sm' })}>
+                    {t('Anterior', 'Previous')}
+                  </Link>
+                ) : (
+                  <span />
                 )}
-              </p>
+                <p className="text-sm tabular-nums text-text-secondary">
+                  {t(`Página ${pagina} de ${paginas}`, `Page ${pagina} of ${paginas}`)}
+                </p>
+                {pagina < paginas ? (
+                  <Link href={hrefPagina(pagina + 1)} className={buttonClasses({ size: 'sm' })}>
+                    {t('Siguiente', 'Next')}
+                  </Link>
+                ) : (
+                  <span />
+                )}
+              </nav>
             ) : null}
           </div>
         )}
