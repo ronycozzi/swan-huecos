@@ -105,6 +105,7 @@ model Service {
   professionals ProfessionalService[]
   addOns        ServiceAddOn[]
   appointments  Appointment[]
+  waitlist      WaitlistEntry[]
   holds         AppointmentHold[]
 }
 
@@ -174,7 +175,45 @@ model Client {
   updatedAt DateTime  @updatedAt
 
   appointments Appointment[]
+  waitlist     WaitlistEntry[]
   holds        AppointmentHold[]
+}
+
+/// En qué parte del día puede venir quien espera.
+enum WaitlistWindow {
+  any
+  morning
+  afternoon
+}
+
+enum WaitlistStatus {
+  waiting
+  assigned
+  removed
+}
+
+/// Alguien que quiere un turno y todavía no tiene. Cuando otra persona
+/// cancela, sale de acá quién puede ocupar ese lugar.
+///
+/// Los datos personales viven en Client y no se repiten en esta tabla: así el
+/// borrado a pedido (admin-clients.ts) los alcanza sin tener que recordar que
+/// existe otra copia.
+model WaitlistEntry {
+  id         String         @id @default(cuid())
+  clientId   String
+  serviceId  String
+  window     WaitlistWindow @default(any)
+  status     WaitlistStatus @default(waiting)
+  createdAt  DateTime       @default(now())
+  resolvedAt DateTime?
+
+  client         Client        @relation(fields: [clientId], references: [id])
+  service        Service       @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  // En la migración SQL hay además un índice único PARCIAL sobre
+  // (clientId, serviceId) con status 'waiting': la misma persona no puede
+  // esperar dos veces lo mismo, pero sí volver a anotarse más adelante.
+  @@index([status, createdAt])
 }
 
 model Appointment {
@@ -205,11 +244,17 @@ model Appointment {
   updatedAt          DateTime          @updatedAt
   cancelledAt        DateTime?
   cancellationReason String?
+  /// El turno cancelado cuyo lugar ocupa éste. Único: un mismo hueco no se
+  /// puede cubrir dos veces, y contar estas filas es contar los recuperados.
+  recoveredFromId    String?           @unique
 
   client       Client             @relation(fields: [clientId], references: [id])
   service      Service            @relation(fields: [serviceId], references: [id])
   professional Professional       @relation(fields: [professionalId], references: [id])
   addOns       AppointmentAddOn[]
+
+  recoveredFrom Appointment? @relation("Recovery", fields: [recoveredFromId], references: [id], onDelete: SetNull)
+  recoveredBy   Appointment? @relation("Recovery")
 
   // La protección real contra doble reserva es un índice único PARCIAL
   // (solo status pending/confirmed Y serviceMode individual) agregado a
