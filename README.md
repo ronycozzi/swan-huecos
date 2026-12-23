@@ -5,6 +5,10 @@ en tiempo real y un panel administrativo completo (servicios,
 profesionales, horarios, calendario, contenido). Next.js 16 (App Router) +
 Prisma/Postgres + Auth.js.
 
+**Huecos**, la sección para volver a vender los turnos cancelados, se prueba con
+`npm install && npm run demo`. Problema, decisiones, dónde se demuestra cada punto y uso de IA:
+[`docs/huecos.md`](docs/huecos.md). Cómo se usa: [`MANUAL.md`](MANUAL.md).
+
 ## Empezar en local
 
 Prepará la configuración **antes** de iniciar Postgres. Desde la raíz del
@@ -61,6 +65,7 @@ con el link para completar cada cosa.
 | `npm run build` | Build de producción. |
 | `npm run lint` | ESLint. |
 | `npm test` | Suite de tests (vitest) — algunos son de integración contra la base de dev, ver `src/lib/test-support/fixtures.ts`. |
+| `npm run demo` | Deja todo andando con datos inventados: base, tablas, agenda y servidor. |
 | `npm run db:seed` | Carga datos de ejemplo (`prisma/seed.ts`). |
 | `npm run admin:password -- --email=…` | Crea una cuenta admin o le cambia la contraseña (`scripts/set-admin-password.ts`). Es el único camino de acceso en un entorno nuevo, y el de recuperación si nadie puede entrar. |
 
