@@ -119,6 +119,17 @@ describe('borrado de los datos de una clienta', () => {
     return { client, turno, phone, holdId: hold.id };
   }
 
+  it('la saca también de la lista de espera', async () => {
+    const { client } = await clientaConHistoria();
+    await db.waitlistEntry.create({
+      data: { clientId: client.id, serviceId: fixture.service.id },
+    });
+
+    await eraseClientData(client.id);
+
+    expect(await db.waitlistEntry.count({ where: { clientId: client.id } })).toBe(0);
+  });
+
   it('no deja el dato personal en ninguno de los cinco lugares donde vive', async () => {
     const { client, turno, phone, holdId } = await clientaConHistoria();
 

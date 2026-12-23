@@ -122,6 +122,7 @@ async function main() {
           endsAt: new Date(startsAt.getTime() + service.durationMinutes * 60_000),
           status: cancelled ? 'cancelled_by_client' : 'confirmed',
           cancelledAt: cancelled ? new Date() : null,
+          cancellationReason: cancelled ? 'Avisó que no puede venir' : null,
           serviceNameSnapshot: service.name,
           servicePriceSnapshot: service.price,
           servicePriceVisibleSnapshot: service.priceVisible,

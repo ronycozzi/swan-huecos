@@ -245,15 +245,17 @@ export default async function AdminReservasPage({ searchParams }: ReservasPagePr
               `${total} ${total === 1 ? 'coincidencia' : 'coincidencias'} para “${query}”, de la más reciente a la más vieja.`,
               `${total} ${total === 1 ? 'match' : 'matches'} for “${query}”, newest first.`,
             )
-          : vista === 'proximos'
-            ? t(
-                'Lo que viene, del turno más cercano al más lejano.',
-                'What is coming up, from the nearest appointment to the farthest.',
-              )
-            : t(
-                'Lo que ya pasó, del más reciente al más viejo.',
-                'What has already happened, newest first.',
-              )}
+          : dia
+            ? t('Los turnos del día elegido.', 'Appointments on the chosen day.')
+            : vista === 'proximos'
+              ? t(
+                  'Lo que viene, del turno más cercano al más lejano.',
+                  'What is coming up, from the nearest appointment to the farthest.',
+                )
+              : t(
+                  'Lo que ya pasó, del más reciente al más viejo.',
+                  'What has already happened, newest first.',
+                )}
       </p>
 
       {/* Formulario GET a secas: funciona sin JavaScript, deja la búsqueda en
@@ -318,7 +320,7 @@ export default async function AdminReservasPage({ searchParams }: ReservasPagePr
           flecha y su propio subrayado animado— y con dos al lado la barra
           parecía "Próximos → Pasados →", como si fueran dos pasos de un flujo
           en vez de dos vistas alternativas de lo mismo. */}
-      {query ? null : (
+      {query || dia ? null : (
         <nav
           aria-label={t('Qué reservas ver', 'Which appointments to view')}
           className="mt-5 flex items-center gap-6 border-b border-border"
