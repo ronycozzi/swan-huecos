@@ -14,7 +14,8 @@
     "db:seed:e2e": "tsx prisma/seed-e2e.ts",
     "admin:password": "tsx scripts/set-admin-password.ts",
     "postinstall": "prisma generate",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "db:seed:huecos": "tsx prisma/seed-huecos.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
