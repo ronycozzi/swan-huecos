@@ -24,6 +24,7 @@ import {
   MAX_NAME_LENGTH,
   MAX_NOTES_LENGTH,
 } from '@/lib/validation/contact';
+import { generatePublicCode } from '@/lib/public-code';
 import { rateLimit, subjectNamespace } from '@/lib/rate-limit';
 import { getClientIp } from '@/lib/request-ip';
 import { requireAdmin, isAdminSession } from '@/lib/auth/require-admin';
@@ -200,15 +201,6 @@ async function releaseHoldIfPresent(input: CreateAppointmentInput): Promise<void
       },
     })
     .catch(() => {});
-}
-
-function generatePublicCode(): string {
-  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let code = '';
-  for (let i = 0; i < 6; i += 1) {
-    code += alphabet[Math.floor(Math.random() * alphabet.length)];
-  }
-  return code;
 }
 
 /**

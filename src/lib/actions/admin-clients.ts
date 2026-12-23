@@ -73,6 +73,10 @@ export async function eraseClientData(clientId: string): Promise<EraseClientResu
     // 4. Retenciones en curso. Son transitorias por definición (cinco
     //    minutos), pero mientras viven referencian a la clienta.
     await tx.appointmentHold.deleteMany({ where: { clientId } });
+
+    // 5. La lista de espera. Quien pidió que la borren ya no espera nada, y
+    //    dejarla ofrecería su lugar a un contacto que no existe.
+    await tx.waitlistEntry.deleteMany({ where: { clientId } });
   });
 
   // El audit log registra QUE se borró y cuándo, sin repetir lo borrado: es la
