@@ -113,3 +113,14 @@ export function IconCuenta(props: IconProps) {
     </svg>
   );
 }
+
+/** Una regla de horas con un lugar vacío en el medio. */
+export function IconHuecos(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M2.75 5.5h4.5v6h-4.5zM12.75 5.5h4.5v6h-4.5z" />
+      <path d="M2.75 14.5h14.5" />
+      <path d="M10 7v3M8.5 8.5h3" />
+    </svg>
+  );
+}

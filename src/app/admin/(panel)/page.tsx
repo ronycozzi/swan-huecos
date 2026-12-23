@@ -3,6 +3,7 @@ import {
   getUnattendedStaffNotifications,
 } from '@/lib/queries/admin-dashboard';
 import Link from 'next/link';
+import { countOpenGaps } from '@/lib/gaps/queries';
 import { transportStatus } from '@/lib/notifications';
 import { UnattendedBookings, type UnattendedBooking } from '@/components/admin/unattended-bookings';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -35,11 +36,12 @@ function payloadString(payload: unknown, key: string): string | null {
 }
 
 export default async function AdminDashboardPage() {
-  const [{ current, today, upcoming, newToday, cancelledToday, weekCount }, unattended, locale] =
+  const [{ current, today, upcoming, newToday, cancelledToday, weekCount }, unattended, locale, openGaps] =
     await Promise.all([
       getDashboardMetrics(),
       getUnattendedStaffNotifications(),
       getLocalePreference(),
+      countOpenGaps(),
     ]);
   const { text: t, dateLocale } = getAdminMessages(locale);
   const timeFormatter = new Intl.DateTimeFormat(dateLocale, {
@@ -162,6 +164,28 @@ export default async function AdminDashboardPage() {
       <div className="mt-6">
         <NextAppointmentCard appointment={nextAppointment} />
       </div>
+
+      {openGaps > 0 ? (
+        <Link
+          href="/admin/huecos"
+          className="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-sm border border-border bg-surface-solid px-5 py-4 text-sm text-text-primary transition-colors hover:bg-champagne-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-dark"
+        >
+          <span>
+            {openGaps === 1
+              ? t(
+                  'Se canceló 1 turno y el lugar sigue libre.',
+                  '1 appointment was cancelled and its slot is still open.',
+                )
+              : t(
+                  `Se cancelaron ${openGaps} turnos y los lugares siguen libres.`,
+                  `${openGaps} appointments were cancelled and their slots are still open.`,
+                )}
+          </span>
+          <span className="font-medium text-champagne-dark">
+            {t('Ver quién puede venir', 'See who can come')} →
+          </span>
+        </Link>
+      ) : null}
 
       <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {stats.map((stat, index) => (

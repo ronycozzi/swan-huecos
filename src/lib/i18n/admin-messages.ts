@@ -64,6 +64,31 @@ const ADMIN_ACTION_ERRORS: Record<string, string> = {
   'La contraseña o la sesión cambiaron mientras guardabas. Ingresá nuevamente e intentá otra vez.':
     'The password or session changed while you were saving. Sign in again and try once more.',
   'Elegí un servicio.': 'Choose a service.',
+  'Escribí el nombre.': 'Enter the first name.',
+  'Escribí el apellido.': 'Enter the last name.',
+  'Escribí el teléfono.': 'Enter the phone number.',
+  'Usá 80 letras como máximo.': 'Use 80 characters at most.',
+  'Revisá el teléfono: va con código de área, por ejemplo 351 555 0134.':
+    'Check the phone number: include the area code, for example 351 555 0134.',
+  'Elegí en qué horario puede.': 'Choose what time of day works.',
+  'Elegí a quién darle el turno.': 'Choose who gets the slot.',
+  'Revisá los datos marcados.': 'Check the highlighted fields.',
+  'Ese servicio ya no está disponible. Elegí otro.':
+    'That service is no longer available. Choose another one.',
+  'Esa persona ya está esperando ese servicio.': 'That person is already waiting for that service.',
+  'Esa persona ya no está en la espera.': 'That person is no longer on the waiting list.',
+  'Ese hueco ya no está libre.': 'That slot is no longer open.',
+  'Ese servicio no entra en este hueco.': 'That service does not fit in this slot.',
+  'Ese horario se acaba de ocupar.': 'That time was just taken.',
+  'Esa persona ya tiene otro turno a esa hora.':
+    'That person already has another appointment at that time.',
+  'Origen no permitido.': 'Origin not allowed.',
+  'Falla simulada: el servidor no guardó el cambio.':
+    'Simulated failure: the server did not save the change.',
+  'Tu sesión terminó. Volvé a entrar.': 'Your session ended. Sign in again.',
+  'Algo falló de nuestro lado. Probá de nuevo.': 'Something failed on our side. Try again.',
+  'No hay conexión con el servidor.': 'Cannot reach the server.',
+  'El servidor respondió algo que no esperábamos.': 'The server sent an unexpected response.',
   'Elegí fecha y hora.': 'Choose a date and time.',
   'Nombre, apellido y teléfono son obligatorios.': 'First name, last name, and phone are required.',
   'No encontramos ese turno.': 'We could not find that appointment.',

@@ -104,7 +104,11 @@ export async function assignGap(gapId: string, entryId: string) {
                 end: start + (gap.endsAt.getTime() - gap.startsAt.getTime()) / 60_000,
                 serviceIds: new Set(gap.professional.services.map((link) => link.serviceId)),
               },
-              { serviceId: service.id, durationMinutes: service.durationMinutes, window: entry.window },
+              {
+                serviceId: service.id,
+                durationMinutes: service.durationMinutes,
+                window: entry.window,
+              },
             );
             if (!fits) throw new GapError('Ese servicio no entra en este hueco.');
 

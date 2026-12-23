@@ -194,7 +194,8 @@ export async function listGaps(filters: GapFilters, now = new Date()): Promise<G
         booked: sameDay
           .filter(
             (row) =>
-              row.professionalId === gap.professionalId && businessIsoDate(row.startsAt) === isoDate,
+              row.professionalId === gap.professionalId &&
+              businessIsoDate(row.startsAt) === isoDate,
           )
           .map(toMinuteRange),
         candidates: waiting

@@ -69,11 +69,14 @@ export function groupByBusinessDay<T extends { startsAt: Date }>(
 export function AgendaDayHeading({
   isoDate,
   count,
+  countLabel,
   todayIso,
   locale,
 }: {
   isoDate: string;
   count: number;
+  /** Cuando lo que se cuenta no son turnos. */
+  countLabel?: string;
   todayIso: string;
   locale: Locale;
 }) {
@@ -102,9 +105,10 @@ export function AgendaDayHeading({
       </p>
       <span aria-hidden className="h-px min-w-4 flex-1 bg-border" />
       <p className="shrink-0 font-mono text-[0.6875rem] tabular-nums text-text-secondary">
-        {count === 1
-          ? t('1 turno', '1 appointment')
-          : t(`${count} turnos`, `${count} appointments`)}
+        {countLabel ??
+          (count === 1
+            ? t('1 turno', '1 appointment')
+            : t(`${count} turnos`, `${count} appointments`))}
       </p>
     </div>
   );

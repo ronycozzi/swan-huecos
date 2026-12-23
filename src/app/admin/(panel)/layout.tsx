@@ -11,6 +11,7 @@ import { ToastProvider } from '@/components/ui/toast';
 import {
   IconDashboard,
   IconReservas,
+  IconHuecos,
   IconCalendario,
   IconServicios,
   IconProfesionales,
@@ -56,6 +57,11 @@ function navItemsFor(text: (spanish: string, english: string) => string) {
       href: '/admin/calendario',
       label: text('Calendario', 'Calendar'),
       icon: <IconCalendario className={ICON_CLASS} />,
+    },
+    {
+      href: '/admin/huecos',
+      label: text('Huecos', 'Open slots'),
+      icon: <IconHuecos className={ICON_CLASS} />,
     },
     {
       href: '/admin/servicios',
