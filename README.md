@@ -88,11 +88,16 @@ y reportes de plata recuperada.
 
 ## Uso de IA
 
-- **Herramienta:** Claude (Anthropic).
-- **Para qué:** escribió la mayor parte del código, las pruebas y estos
-  documentos, a partir de la idea, las decisiones de alcance y las correcciones
-  de Rony. Los commits hechos con su ayuda la nombran como coautora.
-- **Algo que propuso y se corrigió:** la primera versión era una aplicación
+**Swan Estética** es un sistema que desarrollé antes del desafío: sitio con
+reservas, panel de gestión, calendario y motor de horarios. Usé Claude
+(Anthropic) para detectar fallas y errores, y para mejorar partes como el
+sistema de movimiento.
+
+**Huecos** es una función nueva dentro de ese panel. Aprovecha la agenda, el
+motor de horarios y los componentes que ya tenía. Usé Claude para desarrollar
+esa función, con sus pruebas y su documentación.
+
+- **Algo que Claude propuso y se corrigió:** la primera versión era una aplicación
   aparte, con un diseño genérico y sin relación con nada. Rony la rechazó y pidió
   hacerla con la estética de Swan y adentro de su CRM. Eso cambió también lo
   técnico: en vez de una base propia, usa la agenda real y el motor de horarios
@@ -186,10 +191,3 @@ con el link para completar cada cosa.
 
 - [`docs/despliegue.md`](docs/despliegue.md) — runbook de despliegue (Vercel o Docker), variables de entorno de producción, checklist post-deploy.
 - [`AGENTS.md`](AGENTS.md) — nota sobre esta versión de Next.js para agentes de código.
-
-## Estado
-
-Ver el informe final del proyecto (entregado aparte) para el detalle de
-qué está implementado y verificado, y qué queda pendiente de datos reales
-del negocio (contenido de contacto, precios, nombres de profesionales) o
-de credenciales externas (WhatsApp Business API, hosting).
