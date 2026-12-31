@@ -199,21 +199,21 @@ export async function listGaps(filters: GapFilters, now = new Date()): Promise<G
           )
           .map(toMinuteRange),
         candidates: waiting
-          .filter(
-            (entry) =>
-              fitsGap(place, {
-                serviceId: entry.serviceId,
-                durationMinutes: entry.service.durationMinutes,
-                window: entry.window,
-              }) &&
-              // Quien ya tiene otro turno a esa hora no puede venir a éste.
-              !sameDay.some(
-                (row) =>
-                  row.clientId === entry.clientId &&
-                  row.startsAt < gap.endsAt &&
-                  row.endsAt > gap.startsAt,
-              ),
-          )
+          .filter((entry) => {
+            const { durationMinutes } = entry.service;
+            if (!fitsGap(place, { serviceId: entry.serviceId, durationMinutes, window: entry.window }))
+              return false;
+            // Quien ya tiene otro turno a esa hora no puede venir a éste. Cuenta
+            // lo que dura SU servicio, no el hueco entero: es lo que revisa
+            // assignGap, y si no coinciden se esconde a alguien que sí puede.
+            const endsAt = new Date(gap.startsAt.getTime() + durationMinutes * 60_000);
+            return !sameDay.some(
+              (row) =>
+                row.clientId === entry.clientId &&
+                row.startsAt < endsAt &&
+                row.endsAt > gap.startsAt,
+            );
+          })
           .map(toEntryView),
       };
     }),

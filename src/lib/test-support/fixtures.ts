@@ -129,9 +129,11 @@ export async function createFixture(options?: {
     },
   });
 
-  // Next occurrence of that weekday, at least 60 days out — far past any
-  // near-term data another test or a person might be poking at manually.
-  let date = businessAddDays(businessStartOfDay(new Date()), 60);
+  // Next occurrence of that weekday, at least 42 days out — past any near-term
+  // data another test or a person might be poking at manually, but always inside
+  // the public booking window (this month plus the next two). At 60 days it fell
+  // outside near the end of some months: 30 December + 60 is already March.
+  let date = businessAddDays(businessStartOfDay(new Date()), 42);
   while (businessWeekday(date) !== businessHours.weekday) date = businessAddDays(date, 1);
 
   /**

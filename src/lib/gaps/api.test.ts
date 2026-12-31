@@ -60,7 +60,7 @@ describe('API de huecos y espera', () => {
 
   beforeAll(async () => {
     fixture = await createFixture();
-    // El fixture cae a 60 días y Huecos mira 30: se acerca de a semanas, que
+    // El fixture cae a más de 40 días y Huecos mira 30: se acerca de a semanas, que
     // conserva el día en que esa profesional atiende.
     let day = businessDateFromIsoDate(fixture.isoDate);
     while (day.getTime() > Date.now() + 27 * 86_400_000) day = businessAddDays(day, -7);
@@ -85,7 +85,7 @@ describe('API de huecos y espera', () => {
     return phone;
   }
 
-  async function createCancelled() {
+  async function createCancelled(minutes = 60) {
     const client = await db.client.create({
       data: { firstName: 'Cancela', lastName: 'Prueba', phone: newPhone() },
     });
@@ -96,7 +96,7 @@ describe('API de huecos y espera', () => {
         serviceId: fixture.service.id,
         professionalId: fixture.professional.id,
         startsAt,
-        endsAt: new Date(startsAt.getTime() + 60 * 60_000),
+        endsAt: new Date(startsAt.getTime() + minutes * 60_000),
         status: 'cancelled_by_client',
         cancelledAt: new Date(),
       },
@@ -166,6 +166,36 @@ describe('API de huecos y espera', () => {
     const { gaps } = await gapsOfFixture();
     expect(gaps.map((gap) => gap.id)).toEqual([cancelled.id]);
     expect(gaps[0].candidates.map((entry) => entry.id)).toEqual([entryId]);
+  });
+
+  it('ofrece a quien tiene otro turno después de que termina su servicio', async () => {
+    const cancelled = await createCancelled(120);
+    const entryId = await addPerson('Ana');
+    const { clientId } = await db.waitlistEntry.findUniqueOrThrow({ where: { id: entryId } });
+    const slug = `test-otra-${randomInt(10_000_000, 99_999_999)}`;
+    const other = await db.professional.create({
+      data: { slug, name: slug, active: true, visibleOnLanding: false },
+    });
+    // El hueco dura dos horas y el servicio de Ana, una. Su otro turno ocupa la segunda.
+    const later = await db.appointment.create({
+      data: {
+        publicCode: `T${randomInt(10_000_000, 99_999_999)}`,
+        clientId,
+        serviceId: fixture.service.id,
+        professionalId: other.id,
+        startsAt: new Date(startsAt.getTime() + 60 * 60_000),
+        endsAt: new Date(startsAt.getTime() + 120 * 60_000),
+        status: 'confirmed',
+      },
+    });
+    try {
+      const { gaps } = await gapsOfFixture();
+      expect(gaps[0].candidates.map((entry) => entry.id)).toEqual([entryId]);
+      expect((await assign(cancelled.id, entryId)).status).toBe(200);
+    } finally {
+      await db.appointment.delete({ where: { id: later.id } });
+      await db.professional.delete({ where: { id: other.id } });
+    }
   });
 
   it('dar el turno crea el nuevo, cierra el hueco y la saca de la espera', async () => {
