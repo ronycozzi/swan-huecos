@@ -267,7 +267,7 @@ export default async function AdminReservasPage({ searchParams }: ReservasPagePr
           que el input. Sigue atada al campo por `aria-describedby`. */}
       <form method="get" className="mt-5">
         <div className="flex flex-wrap items-end gap-3">
-          <div className="min-w-0 flex-1 sm:max-w-xs">
+          <div className="min-w-0 flex-1 basis-56 sm:max-w-xs">
             <Input
               id={SEARCH_FIELD_ID}
               aria-describedby={SEARCH_HINT_ID}
@@ -497,8 +497,8 @@ export default async function AdminReservasPage({ searchParams }: ReservasPagePr
         <span className="font-semibold">{t('Pendiente', 'Pending')}</span>{' '}
         {t(
           '= la clienta reservó y falta que vos lo confirmes.',
-          '= the client booked and you still need to confirm it. ',
-        )}
+          '= the client booked and you still need to confirm it.',
+        )}{' '}
         <span className="font-semibold">{t('Confirmado', 'Confirmed')}</span>{' '}
         {t('= ya está cerrado con ella.', '= it is already confirmed with the client.')}
       </p>

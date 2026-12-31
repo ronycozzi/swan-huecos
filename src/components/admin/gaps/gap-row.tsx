@@ -92,7 +92,7 @@ export function GapRow({
             </h3>
             <p className="mt-1 text-sm text-text-secondary">
               {gap.professionalName}
-              <span className="sm:sr-only">
+              <span className="xl:sr-only">
                 {' '}
                 · {formatDuration(gap.end - gap.start)} {t('libres', 'open')}
               </span>

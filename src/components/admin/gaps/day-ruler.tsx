@@ -57,7 +57,7 @@ export function DayRuler({ day, booked, gap, previewMinutes, recovered }: DayRul
         ))}
         <span
           className={cn(
-            'absolute bottom-0 top-0 flex items-center overflow-hidden border transition-colors duration-300',
+            '@container absolute bottom-0 top-0 flex items-center overflow-hidden border transition-colors duration-300',
             recovered ? 'bg-success' : 'bg-surface-solid',
           )}
           // En línea: el `* { border-color }` de globals.css no está en una capa
@@ -74,9 +74,10 @@ export function DayRuler({ day, booked, gap, previewMinutes, recovered }: DayRul
             )}
             style={{ width: `${(preview / (gap.end - gap.start)) * 100}%` }}
           />
+          {/* Sólo si entra entero: cortado, "1 h 15" se leía "1 h 1". */}
           <span
             className={cn(
-              'relative hidden whitespace-nowrap px-1 font-mono tracking-tight text-[0.6875rem] tabular-nums sm:block',
+              'relative hidden whitespace-nowrap px-1 font-mono tracking-tight text-[0.6875rem] tabular-nums @min-[3rem]:block',
               recovered ? 'text-surface-solid' : 'text-wine',
             )}
           >
